@@ -6,7 +6,7 @@
     simulationDate: '2026-11-18',
     isDemo: true,
     demoLabel: 'ข้อมูลตัวอย่างสำหรับต้นแบบ ไม่ใช่รายการหรือประวัติจริง',
-    rates: { water: 18, electricity: 7, common: 60, commonPeriod: 'month' },
+    rates: { water: 18, electricity: 7, common: 60, commonPeriod: 'year', commonBillingMonth: 12 },
     commonIncludedServices: ['ฟิตเนส', 'สระว่ายน้ำ', 'ค่าทิ้งขยะ', 'ค่าแม่บ้าน', 'ค่ารักษาความปลอดภัย'],
     resident: {
       name: 'ผู้พักอาศัยตัวอย่าง',
@@ -24,49 +24,49 @@
       contactNameStatus: 'สอบถามบิล ใบเสร็จ และข้อมูลห้องพัก',
       phone: '081-234-5678',
       phoneConfirmed: true,
-      location: 'รอยืนยันที่ตั้งสำนักงาน',
-      days: 'รอยืนยันวันทำการ',
-      hours: 'รอยืนยันเวลาทำการ',
+      location: 'สำนักงานนิติบุคคล',
+      days: 'จันทร์ – อาทิตย์',
+      hours: '08:00 – 22:00 น.',
+      openHour: 8,
+      closeHour: 22,
+      // Emergency line for after-hours (22:00–08:00).
+      emergencyPhone: '080-880-8800',
       paymentMethod: 'เงินสดที่สำนักงานนิติบุคคล'
     },
     bills: [
       {
         id: 'DEMO-BILL-202611-2601', period: '2026-11', label: 'พฤศจิกายน 2026',
         status: 'pending', issueDate: '2026-11-01', dueDate: '2026-11-30',
-        paidDate: null, total: 2770, receiptId: null,
+        paidDate: null, total: 670, receiptId: null,
         water: { previous: 1250, current: 1260, units: 10, rate: 18, amount: 180 },
-        electricity: { previous: 5280, current: 5350, units: 70, rate: 7, amount: 490 },
-        common: { area: 35, rate: 60, amount: 2100 }
+        electricity: { previous: 5280, current: 5350, units: 70, rate: 7, amount: 490 }
       },
       {
         id: 'DEMO-BILL-202610-2601', period: '2026-10', label: 'ตุลาคม 2026',
         status: 'paid', issueDate: '2026-10-01', dueDate: '2026-10-31',
-        paidDate: '2026-10-26', total: 2717, receiptId: 'DEMO-REC-202610-001',
+        paidDate: '2026-10-26', total: 617, receiptId: 'DEMO-REC-202610-001',
         water: { previous: 1241, current: 1250, units: 9, rate: 18, amount: 162 },
-        electricity: { previous: 5215, current: 5280, units: 65, rate: 7, amount: 455 },
-        common: { area: 35, rate: 60, amount: 2100 }
+        electricity: { previous: 5215, current: 5280, units: 65, rate: 7, amount: 455 }
       },
       {
         id: 'DEMO-BILL-202609-2601', period: '2026-09', label: 'กันยายน 2026',
         status: 'paid', issueDate: '2026-09-01', dueDate: '2026-09-30',
-        paidDate: '2026-09-24', total: 2700, receiptId: 'DEMO-REC-202609-001',
+        paidDate: '2026-09-24', total: 600, receiptId: 'DEMO-REC-202609-001',
         water: { previous: 1231, current: 1241, units: 10, rate: 18, amount: 180 },
-        electricity: { previous: 5155, current: 5215, units: 60, rate: 7, amount: 420 },
-        common: { area: 35, rate: 60, amount: 2100 }
+        electricity: { previous: 5155, current: 5215, units: 60, rate: 7, amount: 420 }
       },
       {
         id: 'DEMO-BILL-202608-2601', period: '2026-08', label: 'สิงหาคม 2026',
         status: 'paid', issueDate: '2026-08-01', dueDate: '2026-08-31',
-        paidDate: '2026-08-25', total: 2753, receiptId: 'DEMO-REC-202608-001',
+        paidDate: '2026-08-25', total: 653, receiptId: 'DEMO-REC-202608-001',
         water: { previous: 1220, current: 1231, units: 11, rate: 18, amount: 198 },
-        electricity: { previous: 5090, current: 5155, units: 65, rate: 7, amount: 455 },
-        common: { area: 35, rate: 60, amount: 2100 }
+        electricity: { previous: 5090, current: 5155, units: 65, rate: 7, amount: 455 }
       }
     ],
     receipts: [
-      { id: 'DEMO-REC-202610-001', billId: 'DEMO-BILL-202610-2601', date: '2026-10-26', amount: 2717, method: 'เงินสด' },
-      { id: 'DEMO-REC-202609-001', billId: 'DEMO-BILL-202609-2601', date: '2026-09-24', amount: 2700, method: 'เงินสด' },
-      { id: 'DEMO-REC-202608-001', billId: 'DEMO-BILL-202608-2601', date: '2026-08-25', amount: 2753, method: 'เงินสด' }
+      { id: 'DEMO-REC-202610-001', billId: 'DEMO-BILL-202610-2601', date: '2026-10-26', amount: 617, method: 'เงินสด' },
+      { id: 'DEMO-REC-202609-001', billId: 'DEMO-BILL-202609-2601', date: '2026-09-24', amount: 600, method: 'เงินสด' },
+      { id: 'DEMO-REC-202608-001', billId: 'DEMO-BILL-202608-2601', date: '2026-08-25', amount: 653, method: 'เงินสด' }
     ],
     announcements: [
       {
@@ -82,9 +82,9 @@
       {
         id: 'bill-202611', category: 'payment', categoryLabel: 'ค่าใช้จ่าย', icon: '🧾',
         title: 'ตัวอย่างบิลเดือนพฤศจิกายน', date: '2026-11-17',
-        summary: 'ทดลองตรวจสอบบิลห้อง 26/01 ยอด 2,770 บาท กำหนดชำระตัวอย่าง 30 พฤศจิกายน',
+        summary: 'ทดลองตรวจสอบบิลห้อง 26/01 ยอด 670 บาท กำหนดชำระตัวอย่าง 30 พฤศจิกายน',
         paragraphs: [
-          'บิลตัวอย่างเดือนพฤศจิกายน 2026: ค่าน้ำ 10 หน่วย × 18 บาท = 180 บาท ค่าไฟฟ้า 70 หน่วย × 7 บาท = 490 บาท และค่าส่วนกลาง 35 ตร.ม. × 60 บาท/ตร.ม./เดือน = 2,100 บาท รวม 2,770 บาท',
+          'บิลตัวอย่างเดือนพฤศจิกายน 2026: ค่าน้ำ 10 หน่วย × 18 บาท = 180 บาท ค่าไฟฟ้า 70 หน่วย × 7 บาท = 490 บาท รวม 670 บาท (เดือนมกราคม–พฤศจิกายนเก็บเฉพาะค่าน้ำและค่าไฟ ค่าส่วนกลางรายปีเรียกเก็บในบิลเดือนธันวาคม)',
           'กำหนดชำระ 30 พฤศจิกายน 2026 เป็นวันที่สมมุติสำหรับทดลองหน้าจอ ต้นแบบนี้ไม่มีการรับชำระเงินจริง',
           'เลือกเมนูบิลเดือนนี้เพื่อดูรายละเอียดมิเตอร์และรูปแบบการชำระเงินสดที่สำนักงาน'
         ]

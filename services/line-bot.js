@@ -16,7 +16,7 @@ export const thaiDate = (value) => {
 };
 
 const officeLine = (office = {}) =>
-  `ชำระเงินสดที่สำนักงานนิติบุคคล เวลา ${office.hours || '09:00–17:00 น.'}`;
+  `ชำระเงินสดที่สำนักงานนิติบุคคล เวลา ${office.hours || '08:00–22:00 น.'}`;
 
 // bill: { label, room, water, electricity, common, total, dueDate }
 export function billMessage(bill, office) {

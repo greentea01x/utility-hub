@@ -3,7 +3,7 @@ import test from 'node:test';
 import { answer, billMessage, commonFeeMessage, paymentMessage, topicOf } from '../../services/line-bot.js';
 import { retryKeyFor } from '../../services/line-messaging.js';
 
-const office = { hours: '09:00–17:00 น.' };
+const office = { hours: '08:00–22:00 น.' };
 
 test('chat keywords map to topics', () => {
   assert.equal(topicOf('ค่าน้ำเดือนนี้เท่าไหร่'), 'bill');

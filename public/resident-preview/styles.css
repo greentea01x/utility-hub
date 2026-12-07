@@ -14,3 +14,37 @@ dialog{border:1px solid var(--line);border-radius:23px;box-shadow:0 24px 90px #3
 .demo-caption{display:flex;align-items:center;gap:6px;font-size:10px;color:#9a8591;margin:-10px 0 19px;line-height:1.4}.demo-caption>span{width:4px;height:4px;background:#c6b1bd;border-radius:50%}.contact-phone{margin:0;padding:17px 0;border-top:1px solid #dccfd7;border-bottom:1px solid #dccfd7}.contact-phone .amount{font-size:30px;letter-spacing:.4px;margin:0 0 10px!important}.contact-phone>.muted{font-size:11px!important;margin-bottom:7px!important}.contact-person>.muted{font-size:11px;margin:0 0 5px}.contact-person h3{margin-bottom:4px}.office-profile>.muted{font-size:11px}.office-profile .notice{background:#f6eff2;border-color:#e2d6de;color:#79616f}.common-services.notice{background:#ffffff60;border-color:#dce3d6;color:#6a7c63;padding:12px 14px;font-size:10px;line-height:1.8}.common-services.notice p{margin:4px 0 0}.receipt-demo-label{font-size:10px;padding:10px 12px;border-style:dashed}.receipt-paper .details-list dd{overflow-wrap:anywhere}
 
 .office-profile{gap:13px}.office-profile .office-title{font-size:20px;line-height:1.5;margin:0 0 4px}.office-title>span{display:block;margin-left:31px;font-size:15px;font-weight:500;color:#937b8b}.office-profile .contact-person h3{font-size:17px}.office-profile .contact-phone{padding:14px 0}.office-profile .contact-phone .amount{font-size:29px}.contact-person p:last-child{margin-bottom:0}.office-profile .button{width:100%}
+
+.emergency-card{display:grid;gap:12px;padding:16px 18px;border-radius:13px;background:#fff4ef;border:1px solid #f1d2c6;color:#8d3f2c}
+.emergency-card strong{font-size:15px}
+.emergency-card p{margin:4px 0 2px;font-weight:600}
+.emergency-card small{color:#9a6a5c;font-size:12px}
+.emergency-card.is-now{background:#fde9e1;border-color:#e4a58f;box-shadow:0 0 0 3px #d87f8126}
+.button.emergency{background:#c4503a;color:#fff;border-color:#c4503a}
+.button.emergency:disabled{background:#e9c3b7;border-color:#e9c3b7;color:#fff;cursor:not-allowed}
+
+/* LINE rich-menu style service menu (matches the Condo one rich menu image) */
+.menu-banner{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;padding:18px 0 0 20px;border-radius:20px;background:linear-gradient(110deg,#14513b,#2a8261);color:#fff;overflow:hidden}
+.menu-banner div{padding-bottom:18px}
+.menu-banner p{margin:0;font-size:12px;opacity:.85}
+.menu-banner h2{margin:2px 0;font-size:24px;line-height:1.25;color:#fff}
+.menu-banner span{font-size:13px;opacity:.9}
+.menu-banner img{width:150px;height:auto;align-self:flex-end;flex:none}
+.menu-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.menu-card{align-items:center;text-align:center;padding:16px 8px 14px;min-height:0;border-radius:18px;box-shadow:0 2px 6px #1b3a2b0d}
+.menu-card.mint{background:#e3f4e6;border-color:#b9dec1}
+.menu-card.blue{background:#e8f1fb;border-color:#d3e2f3}
+.menu-card.cream{background:#fff5df;border-color:#f4e3bb}
+.menu-card.lavender{background:#efedf9;border-color:#dedaf0}
+.menu-card.peach{background:#fdebe4;border-color:#f5d6ca}
+.menu-card.sage{background:#e8f2ec;border-color:#d2e4d8}
+.menu-icon.menu-emoji{position:relative;width:64px;height:64px;border-radius:50%;background:#ffffffa6;border:0;margin:6px 0 10px;font-size:36px;line-height:1}
+.menu-check{position:absolute;right:-2px;bottom:-2px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#237a59;color:#fff;font-size:12px;font-style:normal;font-weight:800;border:2px solid #fff}
+.menu-card strong{font-size:14px;font-weight:700;color:#1d3b30;line-height:1.35}
+.menu-card small{font-size:11px;color:#5c6b64;margin-top:3px}
+.menu-arrow{right:10px;top:10px;color:#9fb3a8}
+.menu-arrow .ui-icon{width:14px;height:14px}
+@media (min-width:720px){.menu-banner{padding:24px 0 0 28px}.menu-banner h2{font-size:30px}.menu-banner img{width:220px}.menu-grid{gap:16px}.menu-card{padding:24px 14px 20px}.menu-icon.menu-emoji{width:84px;height:84px;font-size:46px}.menu-card strong{font-size:17px}.menu-card small{font-size:13px}}
+@media (max-width:360px){.menu-card strong{font-size:12.5px}.menu-card small{display:none}.menu-icon.menu-emoji{width:54px;height:54px;font-size:30px}}
+.menu-grid{align-items:stretch}.menu-card{height:100%}
+.common-yearly-note{margin:4px 0 0;padding:10px 12px;border-radius:12px;background:#f3f6ef;border:1px dashed #cfdcc9;color:#5e7964;font-size:12px;line-height:1.7}

@@ -11,12 +11,12 @@
   const selectedBill = (data, state) => data.bills.find((bill) => bill.period === state.billPeriod) || data.bills[0];
   const receiptURL = (id) => `receipts.html?id=${encodeURIComponent(id)}`;
   const demoNotice = (message = 'ข้อมูลตัวอย่างสำหรับทดลองหน้าจอ ไม่ใช่บิลหรือประวัติการชำระเงินจริง') => `<p class="demo-caption" title="${esc(message)}"><span aria-hidden="true"></span>ข้อมูลตัวอย่างสำหรับแสดงหน้าจอ</p>`;
-  const commonServices = (data) => `<div class="notice common-services"><strong>ค่าส่วนกลางรวมบริการแล้ว</strong><p>${(data.commonIncludedServices || []).map(esc).join(' · ')}</p></div>`;
+  const commonServices = (data) => `<div class="notice common-services"><strong>ค่าส่วนกลางรายปี (เก็บเดือนธันวาคม) รวมบริการแล้ว</strong><p>${(data.commonIncludedServices || []).map(esc).join(' · ')}</p></div>`;
   const billLines = (bill) => `<div class="bill-lines">
     <div><span>${icon('💧')} ค่าน้ำ <small class="muted">${money(bill.water.units)} หน่วย × ${money(bill.water.rate)} บาท</small></span><strong>${money(bill.water.amount)} บาท</strong></div>
     <div><span>${icon('⚡')} ค่าไฟฟ้า <small class="muted">${money(bill.electricity.units)} หน่วย × ${money(bill.electricity.rate)} บาท</small></span><strong>${money(bill.electricity.amount)} บาท</strong></div>
-    <div><span>${icon('🏢')} ค่าส่วนกลาง <small class="muted">${money(bill.common.area)} ตร.ม. × ${money(bill.common.rate)} บาท/ตร.ม./เดือน</small></span><strong>${money(bill.common.amount)} บาท</strong></div>
-  </div>`;
+    ${bill.common ? `<div><span>${icon('🏢')} ค่าส่วนกลางรายปี <small class="muted">${money(bill.common.area)} ตร.ม. × ${money(bill.common.rate)} บาท/ตร.ม./ปี</small></span><strong>${money(bill.common.amount)} บาท</strong></div>` : ''}
+  </div>${bill.common ? '' : '<p class="common-yearly-note">ค่าส่วนกลางเรียกเก็บปีละครั้งในบิลเดือนธันวาคม เดือนนี้มีเฉพาะค่าน้ำและค่าไฟ</p>'}`;
   const empty = (symbol, title, description) => `<div class="empty-state">${icon(symbol)}<h2 class="section-title">${esc(title)}</h2><p class="muted">${esc(description)}</p></div>`;
 
   function bills(data, state = {}) {
@@ -83,7 +83,7 @@
       ${demoNotice('ใช้ห้อง 26/01 ขนาด 35 ตร.ม. แสดงตัวอย่าง ชื่อผู้พักอาศัย อาคาร ชั้น และสถานะ LINE เป็นข้อมูลจำลอง')}
       <div class="two-column"><section class="panel stack"><div class="panel-heading"><div><p class="eyebrow">${esc(data.brand)}</p><h2 class="page-title">${icon('🏠')} ห้อง ${esc(resident.room)}</h2></div><span class="badge paid">${esc(resident.occupancy)}</span></div><dl class="details-list"><div><dt>ผู้อยู่อาศัย</dt><dd>${esc(resident.name)}</dd></div><div><dt>อาคาร</dt><dd>${esc(resident.building)}</dd></div><div><dt>ชั้น</dt><dd>${esc(resident.floor)}</dd></div><div><dt>พื้นที่ห้อง</dt><dd>${money(resident.area)} ตารางเมตร</dd></div></dl></section>
       <section class="panel stack"><div class="panel-heading"><h2 class="section-title">${icon('💬')} บัญชี LINE</h2><span class="badge ${resident.lineLinked ? 'paid' : 'pending'}">${resident.lineLinked ? 'ผูกบัญชีแล้ว' : 'ยังไม่ผูกบัญชี'}</span></div><p>บัญชีนี้เชื่อมกับห้อง ${esc(resident.room)} สำหรับดูบิล ใบเสร็จ และข่าวสารของคุณ</p><dl class="details-list"><div><dt>วันที่ผูกบัญชี</dt><dd>${date(resident.linkedAt)}</dd></div><div><dt>ชื่อโครงการ</dt><dd>${esc(data.brand)}</dd></div></dl><div class="notice"><strong>ต้องการแก้ไขข้อมูลห้อง?</strong><p>ติดต่อเจ้าหน้าที่เพื่อตรวจสอบและปรับข้อมูลให้เป็นปัจจุบัน</p><a class="button secondary" href="contact.html?topic=room">ติดต่อเรื่องข้อมูลห้อง</a></div></section></div>
-      <section class="panel stack room-rates"><h2 class="section-title">อัตราค่าใช้จ่ายของห้อง</h2><dl class="details-list"><div><dt>ค่าน้ำ</dt><dd>${money(data.rates.water)} บาท/หน่วย</dd></div><div><dt>ค่าไฟฟ้า</dt><dd>${money(data.rates.electricity)} บาท/หน่วย</dd></div><div><dt>ค่าส่วนกลาง</dt><dd>${money(data.rates.common)} บาท/ตร.ม./เดือน</dd></div><div><dt>ส่วนกลางห้องนี้</dt><dd>${money(resident.area * data.rates.common)} บาท/เดือน</dd></div></dl>${commonServices(data)}</section>`;
+      <section class="panel stack room-rates"><h2 class="section-title">อัตราค่าใช้จ่ายของห้อง</h2><dl class="details-list"><div><dt>ค่าน้ำ</dt><dd>${money(data.rates.water)} บาท/หน่วย</dd></div><div><dt>ค่าไฟฟ้า</dt><dd>${money(data.rates.electricity)} บาท/หน่วย</dd></div><div><dt>ค่าส่วนกลาง</dt><dd>${money(data.rates.common)} บาท/ตร.ม./ปี</dd></div><div><dt>ส่วนกลางห้องนี้</dt><dd>${money(resident.area * data.rates.common)} บาท/ปี · เก็บในบิลธันวาคม</dd></div></dl>${commonServices(data)}</section>`;
   }
 
   function announcements(data, state = {}) {
@@ -102,6 +102,16 @@
     return `<div class="stack"><span class="badge neutral">${icon(item.icon)} ${esc(item.categoryLabel)} · ตัวอย่าง</span><h2 class="page-title" id="announcement-dialog-title">${esc(item.title)}</h2><p class="muted">ประกาศวันที่ ${date(item.date)}</p>${item.paragraphs.map((paragraph) => `<p>${esc(paragraph)}</p>`).join('')}${item.category === 'payment' ? '<a class="button primary" href="bills.html">ดูบิลเดือนนี้</a>' : ''}<a class="button secondary" href="contact.html?topic=other">ติดต่อสอบถาม</a></div>`;
   }
 
+  // After-hours emergency contact: highlighted between closeHour and openHour (Asia/Bangkok).
+  function emergency(data) {
+    const office = data.office;
+    const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Asia/Bangkok' }).format(new Date()));
+    const afterHours = hour >= office.closeHour || hour < office.openHour;
+    const phone = (office.emergencyPhone || '').trim();
+    const window_ = `${String(office.closeHour).padStart(2, '0')}:00 – ${String(office.openHour).padStart(2, '0')}:00 น.`;
+    return `<div class="emergency-card${afterHours ? ' is-now' : ''}"><div><strong>${icon('🚨')} ติดต่อฉุกเฉิน</strong><p>${afterHours ? 'ขณะนี้อยู่นอกเวลาทำการ' : 'สำหรับเหตุด่วนนอกเวลาทำการ'} · ${window_}</p><small>เช่น น้ำรั่ว ไฟดับทั้งห้อง ติดอยู่ในลิฟต์ หรือเหตุด้านความปลอดภัย</small></div>${phone ? `<a class="button emergency" href="tel:${esc(phone.replace(/[^0-9+]/g, ''))}">${window.ResidentIcon('phone')} โทรฉุกเฉิน ${esc(phone)}</a>` : '<button type="button" class="button emergency" disabled>โทรฉุกเฉิน · รอเบอร์จริง</button>'}</div>`;
+  }
+
   function contact(data, state = {}) {
     const topic = state.contactTopic || 'bill';
     return `${heading('พร้อมช่วยดูแล', 'ติดต่อนิติบุคคล', 'ชื่อสำนักงาน ผู้ติดต่อ และหมายเลขโทรศัพท์ในที่เดียว')}
@@ -109,7 +119,7 @@
         <div class="contact-phone"><p class="muted">หมายเลขโทรศัพท์</p><p class="amount">${esc(data.office.phone)}</p><span class="badge neutral">${data.office.phoneConfirmed ? 'โทรศัพท์สำนักงาน' : 'รอเบอร์โทรจริง'}</span></div>
         <div class="contact-person"><p class="muted">ผู้ติดต่อ</p><h3 class="section-title">${esc(data.office.contactName)}</h3><p class="muted">${esc(data.office.contactNameStatus)}</p></div>
         ${data.office.phoneConfirmed ? `<a class="button primary" href="tel:${esc(data.office.phone.replace(/[^0-9+]/g, ''))}">${window.ResidentIcon('phone')} โทรติดต่อสำนักงาน</a>` : `<button type="button" class="button primary" disabled>โทรติดต่อสำนักงาน</button>`}
-        <dl class="details-list"><div><dt>สถานที่</dt><dd>${esc(data.office.location)}</dd></div><div><dt>วันทำการ</dt><dd>${esc(data.office.days)}</dd></div><div><dt>เวลา</dt><dd>${esc(data.office.hours)}</dd></div><div><dt>รูปแบบการชำระ</dt><dd>รับเงินสดที่สำนักงาน</dd></div></dl><div class="notice"><strong>เตรียมข้อมูลก่อนติดต่อ</strong><p>แจ้งห้อง ${esc(data.resident.room)} พร้อมเดือนของบิล หรือเลขที่ใบเสร็จที่ต้องการให้ตรวจสอบ</p></div></section>
+        ${emergency(data)}<dl class="details-list"><div><dt>สถานที่</dt><dd>${esc(data.office.location)}</dd></div><div><dt>วันทำการ</dt><dd>${esc(data.office.days)}</dd></div><div><dt>เวลา</dt><dd>${esc(data.office.hours)}</dd></div><div><dt>รูปแบบการชำระ</dt><dd>รับเงินสดที่สำนักงาน</dd></div></dl><div class="notice"><strong>เตรียมข้อมูลก่อนติดต่อ</strong><p>แจ้งห้อง ${esc(data.resident.room)} พร้อมเดือนของบิล หรือเลขที่ใบเสร็จที่ต้องการให้ตรวจสอบ</p></div></section>
       <section class="panel stack"><h2 class="section-title">${icon('✍️')} เตรียมคำถามของคุณ</h2><p class="muted">บันทึกคำถามตัวอย่างไว้ในเบราว์เซอร์นี้เพื่อทดลองใช้งาน ยังไม่มีการส่งถึงนิติบุคคล</p><form id="contact-form" class="stack"><div class="field"><label for="contact-topic">เรื่องที่ต้องการติดต่อ</label><select id="contact-topic" name="topic">${[['bill', 'สอบถามค่าใช้จ่าย / บิล'], ['receipt', 'สอบถามใบเสร็จ'], ['room', 'แก้ไขข้อมูลห้องพัก'], ['other', 'เรื่องอื่น ๆ']].map(([value, label]) => `<option value="${value}"${value === topic ? ' selected' : ''}>${label}</option>`).join('')}</select></div><div class="field"><label for="contact-message">รายละเอียดคำถาม</label><textarea id="contact-message" name="message" rows="6" required maxlength="1000" placeholder="เช่น สอบถามเลขมิเตอร์น้ำในบิลเดือนพฤศจิกายน ห้อง 26/01" aria-describedby="contact-message-help">${esc(state.contactMessage || '')}</textarea><small id="contact-message-help" class="muted">ไม่เกิน 1,000 ตัวอักษร</small></div><button type="submit" class="button primary">บันทึกคำถามตัวอย่าง</button><div id="contact-result" aria-live="polite" role="status"></div></form></section></div>`;
   }
 

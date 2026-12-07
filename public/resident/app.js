@@ -10,41 +10,26 @@
     const parsed = new Date(/^\d{4}-\d{2}-\d{2}$/.test(String(value)) ? `${value}T12:00:00Z` : value);
     return Number.isNaN(parsed.getTime()) ? '—' : new Intl.DateTimeFormat('th-TH-u-ca-gregory', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Bangkok' }).format(parsed);
   };
-  const paths = {
-    home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>',
-    bill: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2Z"/><path d="M9 7h6M9 11h6M9 15h3"/>',
-    history: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M7 14h3M7 17h3M14 14h3"/>',
-    receipt: '<path d="M5 3h10l4 4v14H5Z"/><path d="M14 3v5h5M8 12h8M8 16h5"/>',
-    room: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M10 21v-6h4v6"/>',
-    news: '<path d="m3 10 14-5v14L3 14Z"/><path d="m6 15 2 6h3l-2-5M21 8v8"/>',
-    contact: '<path d="M4 13v-1a8 8 0 0 1 16 0v1M4 12H3v6h4v-6Zm16 0h1v6h-4v-6ZM20 18c0 3-4 3-7 3"/>',
-    arrow: '<path d="M5 12h14m-5-5 5 5-5 5"/>',
-    check: '<path d="m5 12 4 4L19 6"/>',
-    water: '<path d="M12 3c-2 4-7 8-7 12a7 7 0 0 0 14 0c0-4-5-8-7-12Z"/><path d="M9 15a3 3 0 0 0 3 3"/>',
-    electric: '<path d="m13 2-9 12h7l-1 8 10-13h-7Z"/>',
-    phone: '<path d="m5 3 4 1 1 5-3 2a14 14 0 0 0 6 6l2-3 5 1 1 4c-1 3-7 3-12-2S2 4 5 3Z"/>'
-  };
-  const icon = name => `<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.room}</svg>`;
+  // Same six entries and colours as the LINE rich menu image.
   const menu = [
-    { id: 'bills', icon: 'bill', label: 'ดูบิลเดือนนี้', description: 'ยอดและกำหนดชำระ', color: 'mint' },
-    { id: 'history', icon: 'history', label: 'ประวัติชำระเงิน', description: 'ตรวจสอบย้อนหลัง', color: 'blue' },
-    { id: 'receipts', icon: 'receipt', label: 'ใบเสร็จรับเงิน', description: 'ดูและบันทึกเอกสาร', color: 'cream' },
-    { id: 'room', icon: 'room', label: 'ข้อมูลห้องพัก', description: 'ข้อมูลบ้านของคุณ', color: 'lavender' },
-    { id: 'announcements', icon: 'news', label: 'ข่าวสารคอนโด', description: 'ไม่พลาดเรื่องสำคัญ', color: 'peach' },
-    { id: 'contact', icon: 'contact', label: 'ติดต่อนิติบุคคล', description: 'ให้เราช่วยดูแลคุณ', color: 'sage' }
+    { id: 'bills', emoji: '💰', label: 'ดูบิลเดือนนี้', description: 'ยอดและวันครบกำหนด', color: 'c-mint' },
+    { id: 'history', emoji: '🗓️', label: 'ประวัติชำระเงิน', description: 'รายการย้อนหลัง', color: 'c-sky', check: true },
+    { id: 'receipts', emoji: '🧾', label: 'ใบเสร็จรับเงิน', description: 'หลักฐานการชำระ', color: 'c-cream' },
+    { id: 'room', emoji: '🏢', label: 'ข้อมูลห้องพัก', description: 'ห้องและบัญชีของคุณ', color: 'c-lilac' },
+    { id: 'announcements', emoji: '📣', label: 'ข่าวสารคอนโด', description: 'ประกาศสำหรับลูกบ้าน', color: 'c-peach' },
+    { id: 'contact', emoji: '🎧', label: 'ติดต่อนิติบุคคล', description: 'ช่องทางติดต่อสำนักงาน', color: 'c-sage' }
   ];
-  const nav = [{ id: 'home', icon: 'home', label: 'หน้าหลัก' }, ...menu];
+  const nav = [{ id: 'home', label: 'หน้าหลัก' }, ...menu];
   const href = (page = 'home', id) => `/resident/${page === 'home' ? '' : `?page=${encodeURIComponent(page)}${id ? `&id=${encodeURIComponent(id)}` : ''}`}`;
   let data = null;
   let starting = false;
-  let state = { page: 'home', id: null, billId: null, filter: 'all', search: '', category: 'all' };
-  const readNews = new Set();
+  let state = { page: 'home', id: null, filter: 'all' };
 
   function routeFromLocation() {
     const params = new URLSearchParams(window.location.search);
     const page = params.get('page');
     state.page = nav.some(item => item.id === page) ? page : 'home';
-    state.id = ['receipts', 'announcements'].includes(state.page) ? params.get('id') : null;
+    state.id = ['bills', 'receipts', 'announcements'].includes(state.page) ? params.get('id') : null;
   }
 
   function accessScreen(title, description, options = {}) {
@@ -122,7 +107,6 @@
         receipts: Array.isArray(incoming.receipts) ? incoming.receipts : [],
         announcements: Array.isArray(incoming.announcements) ? incoming.announcements : []
       };
-      state.billId = data.bills[0]?.id || null;
       render();
     } catch (error) {
       if (error.status === 403 && error.code === 'NOT_LINKED') unlinked();
@@ -132,125 +116,228 @@
     } finally { starting = false; }
   }
 
-  const heading = (eyebrow, title, description) => `<header class="page-heading"><p class="eyebrow">${esc(eyebrow)}</p><h1 class="page-title">${esc(title)}</h1><p class="page-description">${esc(description)}</p></header>`;
-  const empty = (symbol, title, description) => `<section class="empty-state">${icon(symbol)}<h2>${esc(title)}</h2><p>${esc(description)}</p></section>`;
-  const label = bill => bill.label || bill.period || 'รายการบิล';
-  const status = bill => {
-    const statuses = { paid: ['paid', 'ชำระแล้ว'], pending: ['pending', 'รอชำระ'], unpaid: ['pending', 'รอชำระ'], overdue: ['pending', 'เกินกำหนดชำระ'], cancelled: ['neutral', 'ยกเลิก'], canceled: ['neutral', 'ยกเลิก'] };
-    const item = statuses[bill.status] || ['neutral', 'ตรวจสอบสถานะ'];
-    return `<span class="badge ${item[0]}">${item[1]}</span>`;
+  // ---------- pieces shared by the six pages ----------
+  const SHORT = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  const shortDate = value => {
+    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ''));
+    return match ? `${Number(match[3])} ${SHORT[Number(match[2]) - 1]} ${match[1]}` : '—';
   };
-  const details = rows => `<dl class="details-list">${rows.map(([key, value]) => `<div><dt>${esc(key)}</dt><dd>${esc(present(value) ? value : 'ยังไม่มีข้อมูล')}</dd></div>`).join('')}</dl>`;
-  const commonPeriod = () => data.rates.commonPeriod === 'year' ? 'ปี' : data.rates.commonPeriod === 'month' ? 'เดือน' : 'รอบเรียกเก็บ';
+  const label = bill => bill.label || bill.period || 'รายการบิล';
+  const isPaid = bill => bill.status === 'paid';
+  const hasCommon = bill => Number(bill.common?.amount) > 0;
+  const room = () => data.resident.room || '—';
+  const tel = value => String(value || '').replace(/[^0-9+]/g, '');
+  const link = (page, id) => `href="${href(page, id)}" data-page="${page}"${id ? ` data-id="${esc(id)}"` : ''}`;
+  const emoji = item => `<span class="rm-emoji" aria-hidden="true">${item.emoji}${item.check ? '<i class="rm-check">✓</i>' : ''}</span>`;
+  const topbar = (title, back = 'home', backId) => `<header class="topbar no-print"><a class="back" ${link(back, backId)} aria-label="ย้อนกลับ">‹</a><h1>${esc(title)}</h1><span class="pill">ห้อง ${esc(room())}</span></header>`;
+  const hero = (id, title, text) => { const item = menu.find(entry => entry.id === id); return `<section class="page-hero ${item.color}">${emoji(item)}<div><h2>${esc(title)}</h2><p>${esc(text)}</p></div></section>`; };
+  const badge = bill => isPaid(bill) ? '<span class="badge paid">✓ ชำระแล้ว</span>' : '<span class="badge unpaid">● รอชำระ</span>';
+  const empty = (symbol, title, text) => `<div class="card empty"><div class="em" aria-hidden="true">${symbol}</div><h3>${esc(title)}</h3><p class="muted small">${esc(text)}</p></div>`;
+  const kv = rows => `<dl class="kv">${rows.filter(([, value]) => present(value)).map(([key, value]) => `<dt>${esc(key)}</dt><dd>${esc(value)}</dd>`).join('')}</dl>`;
   function billLines(bill) {
     const water = bill.water || {}, electricity = bill.electricity || {}, common = bill.common || {};
-    return `<div class="bill-lines"><div><span>${icon('water')} ค่าน้ำ<small class="muted">${money(water.units)} หน่วย × ${money(water.rate)} บาท</small></span><strong>${money(water.amount)} บาท</strong></div><div><span>${icon('electric')} ค่าไฟฟ้า<small class="muted">${money(electricity.units)} หน่วย × ${money(electricity.rate)} บาท</small></span><strong>${money(electricity.amount)} บาท</strong></div><div><span>${icon('room')} ค่าส่วนกลาง<small class="muted">${money(common.area)} ตร.ม. × ${money(common.rate)} บาท/ตร.ม./${commonPeriod()}</small></span><strong>${money(common.amount)} บาท</strong></div></div>`;
+    return `<div class="lines">
+      <div class="line"><span class="ico c-sky">💧</span><span class="n">ค่าน้ำ<small>${money(water.units)} หน่วย × ${money(water.rate)} บาท</small></span><b>${money(water.amount)}</b></div>
+      <div class="line"><span class="ico c-cream">⚡</span><span class="n">ค่าไฟฟ้า<small>${money(electricity.units)} หน่วย × ${money(electricity.rate)} บาท</small></span><b>${money(electricity.amount)}</b></div>
+      ${hasCommon(bill) ? `<div class="line"><span class="ico c-lilac">🏢</span><span class="n">ค่าส่วนกลางรายปี<small>${money(common.area)} ตร.ม. × ${money(common.rate)} บาท</small></span><b>${money(common.amount)}</b></div>` : ''}
+    </div>`;
   }
 
+  // ---------- home: the rich menu ----------
   function home() {
-    const bill = data.bills[0];
-    const news = data.announcements[0];
-    return `<section class="live-home-intro"><span class="live-badge">เชื่อมต่อบัญชี LINE แล้ว</span><h1>เรื่องในคอนโด<br>ดูแลได้จากที่นี่</h1><p>บริการสำหรับห้อง ${esc(data.resident.room || 'ของคุณ')}</p>${bill ? `<div class="live-links"><div><p class="amount">${money(bill.total)} <small>บาท</small></p><small>${esc(label(bill))} · ${bill.status === 'paid' ? 'ชำระแล้ว' : 'ดูรายละเอียดสถานะและกำหนดชำระ'}</small></div><a class="button primary" data-page="bills" href="${href('bills')}">ดูรายละเอียดบิล ${icon('arrow')}</a></div>` : '<p class="live-session-note">ยังไม่มีบิลในระบบสำหรับห้องของคุณ</p>'}</section><section aria-labelledby="menu-title"><div class="section-heading"><h2 id="menu-title">บริการลูกบ้าน</h2><span>เลือกเมนูที่ต้องการ</span></div><div class="menu-grid">${menu.map(item => `<a class="menu-card ${item.color}" href="${href(item.id)}" data-page="${item.id}"><span class="menu-arrow">${icon('arrow')}</span><span class="menu-icon">${icon(item.icon)}</span><strong>${item.label}</strong><small>${item.description}</small></a>`).join('')}</div></section>${news ? `<section class="panel live-home-news"><p class="eyebrow">ข่าวสารล่าสุด</p><h2>${esc(news.title)}</h2><p class="muted">${esc(news.summary)}</p><a class="button secondary" href="${href('announcements', news.id)}" data-page="announcements" data-id="${esc(news.id)}">อ่านประกาศ ${icon('arrow')}</a></section>` : ''}`;
+    return `<section class="rm-banner"><div><p>${esc(data.brand)}</p><h1>บริการลูกบ้าน</h1><span>เลือกเมนูที่ต้องการได้เลย</span></div><img src="/images/resident-menu-buildings.svg" alt="" width="220" height="130"></section>
+      <nav class="rm-grid" aria-label="เมนูบริการลูกบ้าน">${menu.map(item => `<a class="rm-card ${item.color}" ${link(item.id)}>${emoji(item)}<strong>${item.label}</strong><small>${item.description}</small></a>`).join('')}</nav>
+      <button type="button" class="refresh" data-action="retry">↻ โหลดข้อมูลล่าสุด</button>`;
   }
 
+  // ---------- 1. bill ----------
   function bills() {
-    const title = heading('ค่าใช้จ่ายของคุณ', 'บิลของฉัน', `ดูยอดค่าใช้จ่ายและรายละเอียดมิเตอร์ของห้อง ${data.resident.room || 'ของคุณ'}`) + (data.historyNotice ? `<p class="notice">${esc(data.historyNotice)}</p>` : '');
-    if (!data.bills.length) return title + empty('bill', 'ยังไม่มีบิล', 'เมื่อสำนักงานออกบิลแล้ว รายการและกำหนดชำระจะแสดงที่นี่');
-    const bill = data.bills.find(item => String(item.id) === String(state.billId)) || data.bills[0];
-    const meters = [['ค่าน้ำ', bill.water || {}], ['ค่าไฟฟ้า', bill.electricity || {}]];
-    return `${title}<div class="filter-row"><div class="field"><label for="bill-period">เลือกรอบบิล</label><select id="bill-period">${data.bills.map(item => `<option value="${esc(item.id)}"${item.id === bill.id ? ' selected' : ''}>${esc(label(item))}</option>`).join('')}</select></div></div><div class="two-column"><section class="panel bill-overview"><div class="panel-heading"><p class="eyebrow">${esc(label(bill))}</p>${status(bill)}</div><p class="amount">${money(bill.total)} <small>บาท</small></p><p class="muted">${bill.status === 'paid' ? `ชำระเมื่อ ${date(bill.paidDate)}` : `กำหนดชำระ ${date(bill.dueDate)}`}</p>${billLines(bill)}${bill.receiptId ? `<a class="button primary" href="${href('receipts', bill.receiptId)}" data-page="receipts" data-id="${esc(bill.receiptId)}">ดูใบเสร็จรับเงิน ${icon('arrow')}</a>` : `<a class="button primary" href="${href('contact')}" data-page="contact">สอบถามวิธีชำระเงิน ${icon('arrow')}</a>`}${data.commonIncludedServices.length ? `<div class="notice common-services"><strong>ค่าส่วนกลางรวมบริการแล้ว</strong><p>${data.commonIncludedServices.map(esc).join(' · ')}</p></div>` : ''}</section><div><section class="panel"><h2 class="section-title">รายละเอียดมิเตอร์</h2><table class="meter-table"><thead><tr><th scope="col">รายการ</th><th scope="col">ครั้งก่อน</th><th scope="col">ครั้งนี้</th><th scope="col">ใช้ไป</th></tr></thead><tbody>${meters.map(([name, meter]) => `<tr><th scope="row">${name}</th><td>${money(meter.previous)}</td><td>${money(meter.current)}</td><td>${money(meter.units)}</td></tr>`).join('')}</tbody></table>${details([['เลขที่บิล', bill.id], ['วันที่ออกบิล', date(bill.issueDate)]])}</section><section class="panel"><h2 class="section-title">การชำระเงิน</h2><p>${esc(data.office.paymentMethod || 'ติดต่อสำนักงานนิติบุคคลเพื่อสอบถามช่องทางชำระเงิน')}</p><p class="muted">สถานะการชำระและใบเสร็จจะอัปเดตหลังสำนักงานบันทึกการรับเงิน</p></section></div></div>`;
+    const bill = state.id ? data.bills.find(item => String(item.id) === String(state.id)) : (data.bills.find(item => !isPaid(item)) || data.bills[0]);
+    const fromHistory = Boolean(state.id);
+    if (!bill) return `${topbar('บิลเดือนนี้')}${hero('bills', 'บิลเดือนนี้', `ห้อง ${room()}`)}<div class="wrap">${empty('💰', 'ยังไม่มีบิล', 'เมื่อสำนักงานออกบิลแล้ว ยอดและวันครบกำหนดจะแสดงที่นี่ และแจ้งในแชต LINE')}</div>`;
+    return `${topbar(fromHistory ? 'รายละเอียดบิล' : 'บิลเดือนนี้', fromHistory ? 'history' : 'home')}
+      ${hero('bills', `บิลเดือน${label(bill)}`, `ออกบิล ${shortDate(bill.issueDate)} · เลขที่ ${bill.id}`)}
+      <div class="wrap">
+        <section class="card">
+          <div class="row"><span class="eyebrow">${isPaid(bill) ? 'ยอดที่ชำระแล้ว' : 'ยอดที่ต้องชำระ'}</span>${badge(bill)}</div>
+          <p class="amount">${money(bill.total)} <small>บาท</small></p>
+          <p class="muted small">${isPaid(bill) ? `ชำระเมื่อ ${shortDate(bill.paidDate)}` : `กรุณาชำระภายใน <b class="warn">${shortDate(bill.dueDate)}</b>`}</p>
+          ${billLines(bill)}
+          <div class="total"><span>รวมทั้งสิ้น</span><b>${money(bill.total)} บาท</b></div>
+          <p class="note">🏢 ${hasCommon(bill) ? 'บิลนี้รวมค่าส่วนกลางรายปีแล้ว' : 'ค่าส่วนกลางเก็บปีละครั้งในบิลเดือนธันวาคม เดือนนี้มีเฉพาะค่าน้ำและค่าไฟ'}</p>
+        </section>
+        <section class="card"><h3>เลขมิเตอร์</h3>${kv([['💧 น้ำ', `${money(bill.water?.previous)} → ${money(bill.water?.current)}`], ['⚡ ไฟฟ้า', `${money(bill.electricity?.previous)} → ${money(bill.electricity?.current)}`]])}</section>
+        ${bill.receiptId
+          ? `<a class="btn primary" ${link('receipts', bill.receiptId)}>🧾 ดูใบเสร็จรับเงิน</a>`
+          : `<p class="note warm">💵 <b>วิธีชำระ</b> ชำระ${esc(data.office.paymentMethod || 'เงินสดที่สำนักงานนิติบุคคล')} ${esc(data.office.days || '')} ${esc(data.office.hours || '')} แจ้งเลขห้อง ${esc(room())} ใบเสร็จจะส่งเข้า LINE หลังชำระ</p><a class="btn soft" ${link('contact')}>สอบถามเรื่องบิลนี้</a>`}
+        <a class="btn ghost" ${link('history')}>ดูประวัติชำระเงินทั้งหมด</a>
+      </div>`;
   }
 
-  function filteredBills() {
-    const query = state.search.trim().toLocaleLowerCase('th-TH');
-    return data.bills.filter(bill => (state.filter === 'all' || (state.filter === 'paid' ? bill.status === 'paid' : ['pending', 'unpaid', 'overdue'].includes(bill.status))) && `${label(bill)} ${bill.period || ''} ${bill.id}`.toLocaleLowerCase('th-TH').includes(query));
+  // ---------- 2. history ----------
+  function history() {
+    const paid = data.bills.filter(isPaid), pending = data.bills.filter(bill => !isPaid(bill));
+    const shown = data.bills.filter(bill => state.filter === 'all' || (state.filter === 'paid' ? isPaid(bill) : !isPaid(bill)));
+    const years = [...new Set(shown.map(bill => String(bill.period || '').slice(0, 4)))];
+    const sum = list => list.reduce((total, bill) => total + Number(bill.total || 0), 0);
+    return `${topbar('ประวัติชำระเงิน')}
+      ${hero('history', 'ประวัติชำระเงินทั้งหมด', `ห้อง ${room()} · ${data.bills.length} รอบบิล`)}
+      <div class="wrap"><div class="stats">
+        <div class="c-mint"><span>ชำระแล้วทั้งหมด</span><b>${money(sum(paid))} ฿</b><span>${paid.length} รายการ</span></div>
+        <div class="c-peach"><span>รอชำระ</span><b>${money(sum(pending))} ฿</b><span>${pending.length} รายการ</span></div>
+      </div></div>
+      <div class="chips" role="group" aria-label="กรองสถานะ">${[['all', 'ทั้งหมด'], ['pending', 'รอชำระ'], ['paid', 'ชำระแล้ว']].map(([value, text]) => `<button type="button" class="chip${state.filter === value ? ' on' : ''}" data-filter="${value}" aria-pressed="${state.filter === value}">${text}</button>`).join('')}</div>
+      <div class="wrap">${shown.length ? years.map(year => {
+        const items = shown.filter(bill => String(bill.period || '').startsWith(year));
+        return `<div class="year"><h3>ปี ${esc(year)}</h3><span class="muted small">รวม ${money(sum(items))} บาท</span></div>${items.map(bill => `<a class="list-item" ${link('bills', bill.id)}><span class="dot ${isPaid(bill) ? 'ok' : 'wait'}"></span><span class="grow"><b>${esc(label(bill))}</b><span class="sub">${isPaid(bill) ? `ชำระ ${shortDate(bill.paidDate)}${bill.receiptId ? ` · ${esc(bill.receiptId)}` : ''}` : `ครบกำหนด ${shortDate(bill.dueDate)}`}</span>${hasCommon(bill) ? '<span class="tag-common">รวมค่าส่วนกลางรายปี</span>' : ''}</span><span class="end"><b>${money(bill.total)} ฿</b>${badge(bill)}</span><span class="chev">›</span></a>`).join('')}`;
+      }).join('') : empty('🗓️', 'ยังไม่มีประวัติ', data.bills.length ? 'ไม่มีรายการในสถานะนี้' : 'ประวัติจะแสดงเมื่อสำนักงานออกบิลให้ห้องของคุณ')}</div>`;
   }
 
-  function historyResults() {
-    const items = filteredBills();
-    return `<p class="muted" aria-live="polite">พบ ${items.length} รายการ</p>${items.length ? `<div class="history-list">${items.map(bill => `<article class="history-item"><div class="panel-heading"><div><h2>${esc(label(bill))}</h2><p class="bill-id">${esc(bill.id)}</p></div>${status(bill)}</div><p class="amount">${money(bill.total)} <small>บาท</small></p><p>${bill.status === 'paid' ? `วันที่ชำระ ${date(bill.paidDate)}` : `กำหนดชำระ ${date(bill.dueDate)}`}</p>${bill.receiptId ? `<a class="button secondary" href="${href('receipts', bill.receiptId)}" data-page="receipts" data-id="${esc(bill.receiptId)}">ดูใบเสร็จ ${icon('arrow')}</a>` : '<p class="muted">ยังไม่มีใบเสร็จของรายการนี้</p>'}</article>`).join('')}</div>` : empty('history', 'ไม่พบรายการ', data.bills.length ? 'ลองเปลี่ยนคำค้นหรือเลือกสถานะทั้งหมด' : 'ประวัติการชำระจะแสดงเมื่อมีการออกบิลและบันทึกข้อมูลในระบบ')}`;
-  }
-
-  function historyView() {
-    return `${heading('ย้อนหลังทุกการชำระ', 'ประวัติชำระเงิน', 'ตรวจสอบยอด สถานะ และใบเสร็จของห้องคุณ')}${data.historyNotice ? `<p class="notice">${esc(data.historyNotice)}</p>` : ''}<section class="panel"><div class="filter-row" role="group" aria-label="กรองสถานะการชำระ">${[['all', 'ทั้งหมด'], ['paid', 'ชำระแล้ว'], ['pending', 'รอชำระ']].map(([value, text]) => `<button class="filter-chip${state.filter === value ? ' active' : ''}" type="button" data-filter="${value}" aria-pressed="${state.filter === value}">${text}</button>`).join('')}</div><div class="field"><label for="history-search">ค้นหาเดือนหรือเลขที่บิล</label><input id="history-search" type="search" value="${esc(state.search)}" placeholder="เดือน ปี หรือเลขที่บิล" autocomplete="off"></div></section><div id="history-results">${historyResults()}</div>`;
-  }
-
+  // ---------- 3. receipts ----------
   function receipts() {
     if (state.id) return receiptDetail();
-    const title = heading('เอกสารของคุณ', 'ใบเสร็จรับเงิน', 'เปิดดูสำเนาใบเสร็จที่สำนักงานออกให้แล้ว');
-    if (!data.receipts.length) return title + empty('receipt', 'ยังไม่มีใบเสร็จ', 'ใบเสร็จจะแสดงหลังสำนักงานบันทึกการรับชำระและออกเอกสาร');
-    return `${title}<div class="receipt-list">${data.receipts.map(receipt => {
-      const bill = data.bills.find(item => String(item.id) === String(receipt.billId));
-      return `<article class="panel"><div class="panel-heading"><div><p class="eyebrow">${esc(receipt.id)}</p><h2 class="section-title">${esc(bill ? label(bill) : 'ใบเสร็จรับเงิน')}</h2></div><span class="badge paid">ชำระแล้ว</span></div><p class="amount">${money(receipt.amount)} <small>บาท</small></p><p class="muted">${date(receipt.date)}${receipt.method ? ` · ${esc(receipt.method)}` : ''}</p><a class="button secondary" href="${href('receipts', receipt.id)}" data-page="receipts" data-id="${esc(receipt.id)}">เปิดใบเสร็จ ${icon('arrow')}</a></article>`;
-    }).join('')}</div>`;
+    const list = data.receipts;
+    const item = receipt => { const bill = data.bills.find(entry => String(entry.id) === String(receipt.billId)); return `<a class="list-item" ${link('receipts', receipt.id)}><span class="doc">🧾</span><span class="grow"><b>${esc(bill ? label(bill) : 'ใบเสร็จรับเงิน')}</b><span class="sub">${esc(receipt.id)} · ${shortDate(receipt.date)}</span></span><span class="end"><b>${money(receipt.amount)} ฿</b></span><span class="chev">›</span></a>`; };
+    return `${topbar('ใบเสร็จรับเงิน')}
+      ${hero('receipts', 'ใบเสร็จรับเงิน', `${list.length} ใบ · บันทึกหรือพิมพ์เป็นหลักฐานได้`)}
+      <div class="wrap">${list.length ? `<p class="eyebrow">ใบล่าสุด</p>${item(list[0])}${list.length > 1 ? `<div class="year"><h3>ใบเสร็จทั้งหมด</h3></div>${list.slice(1).map(item).join('')}` : ''}` : empty('🧾', 'ยังไม่มีใบเสร็จ', 'ใบเสร็จจะแสดงหลังสำนักงานบันทึกการรับชำระ')}</div>`;
   }
 
   function receiptDetail() {
     const receipt = data.receipts.find(item => String(item.id) === String(state.id));
-    if (!receipt) return heading('เอกสารของคุณ', 'ไม่พบใบเสร็จ', 'ตรวจสอบรายการใบเสร็จของห้องคุณอีกครั้ง') + `<a class="button secondary" href="${href('receipts')}" data-page="receipts">กลับไปหน้าใบเสร็จ</a>`;
+    if (!receipt) return `${topbar('ใบเสร็จรับเงิน', 'receipts')}<div class="wrap">${empty('🧾', 'ไม่พบใบเสร็จนี้', 'ตรวจสอบรายการใบเสร็จอีกครั้ง')}</div>`;
     const bill = data.bills.find(item => String(item.id) === String(receipt.billId));
-    return `${heading('เอกสารของคุณ', 'รายละเอียดใบเสร็จ', 'สำเนารายการรับชำระจากระบบสำนักงาน')}<div class="filter-row no-print"><a class="button ghost" href="${href('receipts')}" data-page="receipts">← ใบเสร็จทั้งหมด</a><button type="button" class="button primary" data-action="print">พิมพ์ / บันทึก PDF</button></div><p class="live-session-note no-print">หากเบราว์เซอร์ใน LINE ไม่รองรับการพิมพ์ ให้เปิดหน้านี้ในเบราว์เซอร์ภายนอกแล้วเข้าสู่ระบบด้วยบัญชี LINE เดิม</p><article class="receipt-paper"><header class="panel-heading"><div><p class="eyebrow">${esc(data.office.name || data.brand)}</p><h2 class="page-title">ใบเสร็จรับเงิน</h2></div><span class="badge paid">ชำระแล้ว</span></header><p class="receipt-copy-note">สำเนาใบเสร็จจากระบบ</p>${details([['เลขที่ใบเสร็จ', receipt.id], ['วันที่รับเงิน', date(receipt.date)], ['รับเงินจาก', receipt.payerName || data.resident.name], ['ห้องพัก', data.resident.room], ['ประจำเดือน', bill ? label(bill) : null], ['เลขที่บิล', receipt.billId]])}${bill ? billLines(bill) : '<p class="notice">ไม่พบรายละเอียดรายการบิลที่เกี่ยวข้อง กรุณาสอบถามสำนักงานนิติบุคคล</p>'}<div class="panel-heading"><strong>รวมรับชำระ</strong><p class="amount">${money(receipt.amount)} <small>บาท</small></p></div><p>วิธีชำระ: ${esc(receipt.method || 'ยังไม่มีข้อมูล')}</p><p class="muted">หากต้องการเอกสารต้นฉบับหรือพบข้อมูลไม่ตรง กรุณาติดต่อสำนักงานนิติบุคคล</p></article>`;
+    const row = (name, part) => part && present(part.amount) ? `<tr><th scope="row">${name}</th><td>${money(part.units ?? part.area)}</td><td>${money(part.rate)}</td><td>${money(part.amount)}</td></tr>` : '';
+    return `${topbar('ใบเสร็จรับเงิน', 'receipts')}
+      <div class="wrap">
+        <article class="paper">
+          <span class="stamp">ชำระแล้ว</span>
+          <div class="brand"><img src="/images/condo-one-logo.svg" alt="" width="46" height="46"><div><span class="eyebrow">ใบเสร็จรับเงิน</span><b>${esc(data.brand)}</b></div></div>
+          <ul class="meta">
+            <li>เลขที่ <b>${esc(receipt.id)}</b></li>
+            <li>ห้อง <b>${esc(room())}</b>${data.resident.name ? ` · ${esc(data.resident.name)}` : ''}</li>
+            ${bill ? `<li>รอบบิล <b>${esc(label(bill))}</b></li>` : ''}
+            <li>วันที่รับชำระ <b>${shortDate(receipt.date)}</b>${receipt.method ? ` · ${esc(receipt.method)}` : ''}</li>
+          </ul>
+          ${bill ? `<table class="rc-table"><thead><tr><th scope="col">รายการ</th><th scope="col">จำนวน</th><th scope="col">อัตรา</th><th scope="col">จำนวนเงิน</th></tr></thead><tbody>${row('ค่าน้ำประปา', bill.water)}${row('ค่าไฟฟ้า', bill.electricity)}${hasCommon(bill) ? row('ค่าส่วนกลางรายปี', bill.common) : ''}</tbody></table>` : ''}
+          <div class="total"><span>รวม</span><b>${money(receipt.amount)} บาท</b></div>
+          <p class="muted small">ผู้รับเงิน: เจ้าหน้าที่นิติบุคคล · ${esc(data.office.name || data.brand)}</p>
+        </article>
+        <div class="no-print mt14">
+          <button type="button" class="btn primary" data-action="print">🖨️ พิมพ์ใบเสร็จ / บันทึก PDF</button>
+          <a class="btn ghost" ${link('history')}>กลับประวัติการรับชำระ</a>
+        </div>
+      </div>`;
   }
 
-  function room() {
-    return `${heading('บ้านของคุณ', 'ข้อมูลห้องพัก', 'ข้อมูลห้องที่เชื่อมกับบัญชี LINE นี้')}<section class="panel"><div class="panel-heading"><h2 class="section-title">${icon('room')} ห้อง ${esc(data.resident.room || 'ยังไม่มีข้อมูล')}</h2><span class="badge paid">ผูกบัญชีแล้ว</span></div>${details([['ผู้พักอาศัย', data.resident.name], ['อาคาร', data.resident.building], ['ชั้น', data.resident.floor], ['พื้นที่ห้อง', present(data.resident.area) ? `${money(data.resident.area)} ตร.ม.` : null], ['สถานะการพักอาศัย', data.resident.occupancy], ['วันที่ผูกบัญชี LINE', data.resident.linkedAt ? date(data.resident.linkedAt) : null]])}</section><section class="panel"><h2 class="section-title">อัตราค่าบริการ</h2><div class="live-rates"><div><span>ค่าน้ำ</span><strong>${money(data.rates.water)}</strong><small>บาท / หน่วย</small></div><div><span>ค่าไฟฟ้า</span><strong>${money(data.rates.electricity)}</strong><small>บาท / หน่วย</small></div><div><span>ค่าส่วนกลาง</span><strong>${money(data.rates.common)}</strong><small>บาท / ตร.ม. / ${commonPeriod()}</small></div></div>${data.commonIncludedServices.length ? `<p class="muted">บริการที่รวมในค่าส่วนกลาง</p><div class="services-list">${data.commonIncludedServices.map(item => `<span>${esc(item)}</span>`).join('')}</div>` : ''}<p class="live-session-note">รายละเอียดการเรียกเก็บแต่ละรอบให้ตรวจสอบจากบิลของรอบนั้น</p></section><section class="panel"><h2 class="section-title">ต้องการแก้ไขข้อมูล?</h2><p class="muted">ติดต่อสำนักงานนิติบุคคลเพื่อให้เจ้าหน้าที่ตรวจสอบข้อมูลและปรับปรุงอย่างถูกต้อง</p><a class="button secondary" href="${href('contact')}" data-page="contact">ติดต่อสำนักงาน ${icon('arrow')}</a></section>`;
+  // ---------- 4. room ----------
+  function roomPage() {
+    const r = data.resident, rates = data.rates;
+    const yearly = Number(r.area) > 0 && Number(rates.common) > 0 ? Number(r.area) * Number(rates.common) : null;
+    return `${topbar('ข้อมูลห้องพัก')}
+      <section class="room-hero"><span class="eyebrow">ห้องที่คุณพักอาศัย</span><div class="no">${esc(room())}</div><span class="badge paid">${esc(r.occupancy || 'พักอาศัยอยู่')}</span><span class="big-emoji" aria-hidden="true">🏢</span></section>
+      <div class="wrap">
+        <div class="facts"><div><b>${present(r.floor) ? `ชั้น ${esc(r.floor)}` : '—'}</b><span>ชั้น</span></div><div><b>${money(r.area)}</b><span>ตร.ม.</span></div><div><b>${r.moveIn ? shortDate(r.moveIn) : '—'}</b><span>วันเข้าพัก</span></div></div>
+        <section class="card"><h3>ผู้พักอาศัย</h3>${kv([['ชื่อ', r.name], ['ห้อง', present(r.floor) ? `${room()} · ชั้น ${r.floor}` : room()], ['พื้นที่ใช้สอย', present(r.area) ? `${money(r.area)} ตร.ม.` : null]])}</section>
+        <section class="card"><h3>บัญชี LINE ที่เชื่อมไว้</h3><div class="row"><span class="line-av">LINE</span><span class="grow"><b>เชื่อมกับห้อง ${esc(room())} แล้ว</b><br><span class="muted small">${r.linkedAt ? `ตั้งแต่ ${shortDate(r.linkedAt)} · ` : ''}รับบิลและใบเสร็จทาง LINE</span></span><span class="badge paid">✓</span></div></section>
+        <section class="card"><h3>อัตราค่าบริการของห้อง</h3>
+          <div class="lines">
+            <div class="line"><span class="ico c-sky">💧</span><span class="n">ค่าน้ำ<small>เก็บทุกเดือนตามมิเตอร์</small></span><b>${money(rates.water)} ฿/หน่วย</b></div>
+            <div class="line"><span class="ico c-cream">⚡</span><span class="n">ค่าไฟฟ้า<small>เก็บทุกเดือนตามมิเตอร์</small></span><b>${money(rates.electricity)} ฿/หน่วย</b></div>
+            <div class="line"><span class="ico c-lilac">🏢</span><span class="n">ค่าส่วนกลางรายปี<small>${money(r.area)} ตร.ม. × ${money(rates.common)} บาท · เก็บในบิลธันวาคม</small></span><b>${yearly ? `${money(yearly)} ฿/ปี` : '—'}</b></div>
+          </div>
+          ${data.commonIncludedServices.length ? `<p class="muted small my10">ค่าส่วนกลางรวมบริการ</p><div class="tags">${data.commonIncludedServices.map(item => `<span>${esc(item)}</span>`).join('')}</div>` : ''}
+        </section>
+        <a class="btn soft" ${link('contact')}>ข้อมูลไม่ถูกต้อง? แจ้งสำนักงาน</a>
+      </div>`;
   }
 
+  // ---------- 5. announcements ----------
   function announcements() {
     if (state.id) {
       const news = data.announcements.find(item => String(item.id) === String(state.id));
-      if (!news) return heading('ข่าวสารคอนโด', 'ไม่พบประกาศ', 'ประกาศนี้อาจไม่ได้เปิดแสดงแล้ว') + `<a class="button secondary" href="${href('announcements')}" data-page="announcements">กลับไปดูข่าวสารทั้งหมด</a>`;
-      const paragraphs = Array.isArray(news.paragraphs) ? news.paragraphs : [news.body || news.content || news.summary || ''];
-      return `${heading(news.categoryLabel || 'ข่าวสารจากสำนักงาน', news.title, date(news.date))}<a class="button ghost news-back" href="${href('announcements')}" data-page="announcements">← ข่าวสารทั้งหมด</a><article class="panel">${paragraphs.map(paragraph => `<p class="announcement-full">${esc(paragraph)}</p>`).join('')}<button type="button" class="button secondary" data-action="read-news"${readNews.has(String(news.id)) ? ' disabled' : ''}>${readNews.has(String(news.id)) ? 'อ่านแล้ว' : 'ทำเครื่องหมายว่าอ่านแล้ว'}</button><p class="live-session-note">สถานะอ่านแล้วแสดงเฉพาะระหว่างการเปิดใช้งานครั้งนี้</p></article>`;
+      if (!news) return `${topbar('ข่าวสารคอนโด', 'announcements')}<div class="wrap">${empty('📣', 'ไม่พบประกาศนี้', 'ประกาศนี้อาจไม่ได้เปิดแสดงแล้ว')}</div>`;
+      const paragraphs = Array.isArray(news.paragraphs) && news.paragraphs.length ? news.paragraphs : [news.summary || ''];
+      return `${topbar('ข่าวสารคอนโด', 'announcements')}
+        <div class="wrap"><article class="card article">
+          <div class="row"><span class="badge info">📣 ${esc(news.categoryLabel || 'ประกาศ')}</span><span class="muted small">${date(news.date)}</span></div>
+          <h2>${esc(news.title)}</h2>
+          ${paragraphs.map(text => `<p>${esc(text)}</p>`).join('')}
+          <div class="by"><img src="/images/condo-one-logo.svg" alt="" width="34" height="34"><span><b>${esc(data.office.name || data.brand)}</b><br><span class="muted">ประกาศเมื่อ ${date(news.date)}</span></span></div>
+        </article>
+        <a class="btn soft" ${link('contact')}>สอบถามเกี่ยวกับประกาศนี้</a>
+        <a class="btn ghost" ${link('announcements')}>ข่าวสารทั้งหมด</a></div>`;
     }
-    const title = heading('ข่าวสารจากสำนักงาน', 'ข่าวสารคอนโด', 'ประกาศและเรื่องสำคัญสำหรับผู้พักอาศัย');
-    if (!data.announcements.length) return title + empty('news', 'ยังไม่มีข่าวสาร', 'ประกาศจากสำนักงานนิติบุคคลจะแสดงที่นี่เมื่อมีการเผยแพร่');
-    const categories = [...new Map(data.announcements.filter(item => item.category).map(item => [item.category, item.categoryLabel || item.category])).entries()];
-    const items = data.announcements.filter(item => state.category === 'all' || item.category === state.category);
-    return `${title}<div class="filter-row" role="group" aria-label="หมวดข่าวสาร">${[['all', 'ทั้งหมด'], ...categories].map(([value, text]) => `<button type="button" class="filter-chip${value === state.category ? ' active' : ''}" data-category="${esc(value)}" aria-pressed="${value === state.category}">${esc(text)}</button>`).join('')}</div><div class="announcement-grid">${items.map(news => `<article class="panel announcement-card"><div class="panel-heading"><span class="badge neutral">${esc(news.categoryLabel || 'ประกาศ')}</span><span class="muted">${readNews.has(String(news.id)) ? 'อ่านแล้ว' : ''}</span></div><p class="muted">${date(news.date)}</p><h2 class="section-title">${esc(news.title)}</h2><p>${esc(news.summary)}</p><a class="button secondary" href="${href('announcements', news.id)}" data-page="announcements" data-id="${esc(news.id)}">อ่านรายละเอียด ${icon('arrow')}</a></article>`).join('')}</div>`;
+    const [top, ...rest] = data.announcements;
+    return `${topbar('ข่าวสารคอนโด')}
+      ${hero('announcements', 'ข่าวสารคอนโด', 'ประกาศจากนิติบุคคลถึงลูกบ้านทุกห้อง')}
+      <div class="wrap">${top ? `<a class="news-top block" ${link('announcements', top.id)}><div class="row"><span class="badge unpaid">📌 ล่าสุด</span><span class="muted small">${shortDate(top.date)}</span></div><div class="em" aria-hidden="true">📣</div><h3>${esc(top.title)}</h3><p class="muted small mb12">${esc(top.summary || '')}</p><span class="btn primary">อ่านประกาศ</span></a>
+        ${rest.length ? `<div class="year"><h3>ประกาศก่อนหน้า</h3></div>${rest.map(news => `<a class="list-item" ${link('announcements', news.id)}><span class="ico c-peach">📣</span><span class="grow"><b>${esc(news.title)}</b><span class="sub">${esc(news.categoryLabel || 'ประกาศ')} · ${shortDate(news.date)}</span></span><span class="chev">›</span></a>`).join('')}` : ''}` : empty('📣', 'ยังไม่มีประกาศ', 'ประกาศจากสำนักงานนิติบุคคลจะแสดงที่นี่')}</div>`;
   }
 
+  // ---------- 6. contact ----------
+  const bangkokHour = () => Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Asia/Bangkok' }).format(new Date()));
+  function officeWindow() {
+    const match = /(\d{1,2})[:.]\d{2}\s*[–-]\s*(\d{1,2})[:.]\d{2}/.exec(String(data.office.hours || ''));
+    return match ? [Number(match[1]), Number(match[2])] : [8, 22];
+  }
   function contact() {
     const office = data.office;
-    const phone = office.phone ? String(office.phone).replace(/[^0-9+]/g, '') : '';
-    return `${heading('ให้เราช่วยดูแลคุณ', 'ติดต่อนิติบุคคล', 'สอบถามบิล ใบเสร็จ และข้อมูลห้องพัก')}<div class="two-column"><section class="panel office-profile"><p class="eyebrow">RESIDENT CARE</p><h2 class="office-title-live">${esc(office.name || `สำนักงานนิติบุคคล ${data.brand}`)}</h2>${phone ? `<a class="live-phone" href="tel:${esc(phone)}">${esc(office.phone)}</a>` : '<p class="notice">สำนักงานยังไม่ได้ระบุเบอร์โทรศัพท์</p>'}<div class="office-role"><p class="eyebrow">ผู้ติดต่อ</p><h3>${esc(office.contactName || 'เจ้าหน้าที่นิติบุคคล')}</h3>${office.contactNameStatus ? `<p class="muted">${esc(office.contactNameStatus)}</p>` : ''}</div>${phone ? `<a class="button primary" href="tel:${esc(phone)}">${icon('phone')} โทรติดต่อสำนักงาน</a>` : ''}</section><section class="panel"><h2 class="section-title">ข้อมูลสำนักงาน</h2>${details([['ที่ตั้งสำนักงาน', office.location], ['วันทำการ', office.days], ['เวลาทำการ', office.hours]])}<p class="notice">กรุณาแจ้งเลขห้อง ${esc(data.resident.room || 'ของคุณ')} และเลขที่บิลหรือใบเสร็จที่ต้องการสอบถาม เพื่อให้เจ้าหน้าที่ตรวจสอบได้สะดวก</p></section></div>`;
+    const [openHour, closeHour] = officeWindow();
+    const hour = bangkokHour(), open = hour >= openHour && hour < closeHour;
+    const pad = value => String(value).padStart(2, '0');
+    const phone = tel(office.phone), sos = tel(office.emergencyPhone);
+    const call = (href, icon, title, sub, number) => `<a class="call" href="tel:${href}"><span class="ico">${icon}</span><span class="grow"><b>${title}</b><span class="muted small">${sub}</span></span><span class="num">${esc(number)}</span></a>`;
+    return `${topbar('ติดต่อนิติบุคคล')}
+      <div class="wrap">
+        <section class="office"><div class="em" aria-hidden="true">🎧</div><h2>${esc(office.name || `สำนักงานนิติบุคคล ${data.brand}`)}</h2><p class="muted small mt4">${esc(office.contactName || 'เจ้าหน้าที่นิติบุคคล')} · ${esc(office.contactNameStatus || 'สอบถามบิล ใบเสร็จ และข้อมูลห้องพัก')}</p>${phone ? `<a class="phone" href="tel:${phone}">${esc(office.phone)}</a>` : ''}<span class="open ${open ? 'yes' : 'no'}">${open ? `เปิดอยู่ · ปิด ${pad(closeHour)}:00 น.` : `ปิดแล้ว · เปิด ${pad(openHour)}:00 น.`}</span></section>
+        ${phone ? `<a class="btn primary" href="tel:${phone}">📞 โทรหาสำนักงาน</a>` : ''}
+        <section class="card mt12"><h3>รายละเอียดสำนักงาน</h3>
+          ${kv([['สถานที่', office.location], ['วันทำการ', office.days], ['เวลา', office.hours], ['รับชำระ', office.paymentMethod]])}
+          <p class="note warm">📝 เตรียมข้อมูลก่อนติดต่อ: แจ้งห้อง ${esc(room())} พร้อมเดือนของบิล หรือเลขที่ใบเสร็จที่ต้องการให้ตรวจสอบ</p>
+        </section>
+        <section class="emergency${open ? '' : ' now'}"><h3>🚨 ติดต่อฉุกเฉิน</h3><p>${open ? `สำหรับเหตุด่วนหลัง ${pad(closeHour)}:00 น. ถึง ${pad(openHour)}:00 น.` : '<b>ขณะนี้อยู่นอกเวลาทำการ</b> หากมีเหตุด่วนกดเรียกได้ทันที'}<br>เช่น น้ำรั่ว ไฟดับทั้งห้อง ติดในลิฟต์ หรือเหตุด้านความปลอดภัย</p><button type="button" class="btn red" data-action="sos">🚨 กดเรียกฉุกเฉิน</button></section>
+      </div>
+      <div class="sheet-bg" data-action="close"></div>
+      <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sos-title"><div class="grab"></div><h3 id="sos-title">เลือกสายฉุกเฉิน</h3><p class="muted small m0">แตะเพื่อโทรออกทันที</p>
+        ${sos ? call(sos, '🛡️', 'รปภ. / นิติบุคคล ฉุกเฉิน', `นอกเวลาทำการ ${pad(closeHour)}:00 – ${pad(openHour)}:00 น.`, office.emergencyPhone) : ''}
+        ${call('1669', '🚑', 'เจ็บป่วยฉุกเฉิน', 'สถาบันการแพทย์ฉุกเฉิน', '1669')}
+        ${call('199', '🔥', 'ไฟไหม้', 'ดับเพลิง', '199')}
+        ${call('191', '👮', 'เหตุร้าย', 'ตำรวจ', '191')}
+        <button type="button" class="btn ghost mt12" data-action="close">ปิด</button>
+      </section>`;
   }
 
-  function render(focus = false) {
+  // ---------- render and navigation ----------
+  function render() {
     if (!data) return;
     document.body.dataset.page = state.page;
     const current = nav.find(item => item.id === state.page) || nav[0];
-    document.title = `${current.label} · ${data.brand}`;
-    const views = { home, bills, history: historyView, receipts, room, announcements, contact };
-    app.innerHTML = `<a href="#page-content" class="skip-link">ข้ามไปยังเนื้อหา</a><header class="topbar"><a class="brand-link" href="${href()}" data-page="home"><img class="brand-logo" src="/images/condo-one-logo.svg" alt=""><span><span class="brand-name">${esc(data.brand)}</span><span class="brand-subtitle">RESIDENT SERVICES</span></span></a><span class="room-pill">${icon('room')} ห้อง ${esc(data.resident.room || 'ของคุณ')}</span></header><div class="app-layout"><aside class="sidebar"><p class="nav-label">บ้านของคุณ ดูแลง่ายขึ้น</p><nav class="side-nav" aria-label="เมนูบริการลูกบ้าน">${nav.map(item => `<a class="nav-link${state.page === item.id ? ' active' : ''}" href="${href(item.id)}" data-page="${item.id}"${state.page === item.id ? ' aria-current="page"' : ''}>${icon(item.icon)}${item.label}</a>`).join('')}</nav><div class="sidebar-help">${icon('contact')}<strong>มีเรื่องให้เราช่วยดูแล?</strong><a href="${href('contact')}" data-page="contact">ติดต่อสำนักงาน ${icon('arrow')}</a></div></aside><main id="page-content" class="content" tabindex="-1">${views[state.page]()}<footer class="live-footer"><span class="live-badge">ข้อมูลจากระบบสำนักงาน · เฉพาะห้องที่ผูกบัญชี</span><button type="button" class="session-refresh" data-action="retry">โหลดข้อมูลล่าสุด</button></footer></main></div><nav class="mobile-nav" aria-label="เมนูหลักบนมือถือ">${[nav[0], menu[0], menu[4], menu[5]].map(item => `<a href="${href(item.id)}" data-page="${item.id}" class="${state.page === item.id ? 'active' : ''}"${state.page === item.id ? ' aria-current="page"' : ''}>${icon(item.icon)}<span>${({ home: 'หน้าหลัก', bills: 'บิลของฉัน', announcements: 'ข่าวสาร', contact: 'ติดต่อ' })[item.id]}</span></a>`).join('')}</nav>`;
-    if (focus) document.getElementById('page-content').focus({ preventScroll: true });
+    document.title = `${current.id === 'home' ? 'บริการลูกบ้าน' : current.label} · ${data.brand}`;
+    const views = { home, bills, history, receipts, room: roomPage, announcements, contact };
+    app.innerHTML = (views[state.page] || home)();
   }
 
   app.addEventListener('click', event => {
-    const target = event.target.closest('a[data-page],button[data-action],button[data-filter],button[data-category]');
+    const target = event.target.closest('a[data-page],[data-action],button[data-filter]');
     if (!target) return;
     if (target.dataset.page && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
       event.preventDefault();
       state.page = target.dataset.page;
       state.id = target.dataset.id || null;
       window.history.pushState(null, '', href(state.page, state.id));
-      render(true);
+      render();
       window.scrollTo(0, 0);
-    } else if (target.dataset.action === 'retry') start();
-    else if (target.dataset.action === 'print') window.print();
-    else if (target.dataset.action === 'read-news') { readNews.add(String(state.id)); render(true); }
-    else if (target.dataset.filter) { state.filter = target.dataset.filter; render(); }
-    else if (target.dataset.category) { state.category = target.dataset.category; render(); }
-  });
-  app.addEventListener('change', event => {
-    if (event.target.id === 'bill-period') { state.billId = event.target.value; render(); }
-  });
-  app.addEventListener('input', event => {
-    if (event.target.id === 'history-search') {
-      state.search = event.target.value;
-      document.getElementById('history-results').innerHTML = historyResults();
+      return;
     }
+    const action = target.dataset.action;
+    if (action === 'retry') start();
+    else if (action === 'print') window.print();
+    else if (action === 'sos' || action === 'close') {
+      app.querySelector('.sheet')?.classList.toggle('show', action === 'sos');
+      app.querySelector('.sheet-bg')?.classList.toggle('show', action === 'sos');
+    } else if (target.dataset.filter) { state.filter = target.dataset.filter; render(); }
   });
-  window.addEventListener('popstate', () => { routeFromLocation(); render(true); });
+  window.addEventListener('popstate', () => { routeFromLocation(); render(); window.scrollTo(0, 0); });
   start();
 })();

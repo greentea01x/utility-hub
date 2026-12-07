@@ -49,7 +49,7 @@ export async function loadResidentData(lineUserId) {
     const brand = settings?.apartment_name || 'Condo one';
     return {
       brand, isDemo: false,
-      resident: { name: tenant.full_name, room: tenant.room_number, floor: tenant.floor, area: Number(tenant.area_sqm), building: null,
+      resident: { name: tenant.full_name, room: tenant.room_number, floor: tenant.floor, area: Number(tenant.area_sqm), building: null, moveIn: date(tenant.move_in_date),
         occupancy: 'พักอาศัยอยู่', linkedAt: date(tenant.line_linked_at), lineLinked: true },
       rates: { water: rate('water'), electricity: rate('electric'), common: rate('common'), commonPeriod: 'month' },
       commonIncludedServices: ['ฟิตเนส', 'สระว่ายน้ำ', 'ค่าทิ้งขยะ', 'ค่าแม่บ้าน', 'ค่ารักษาความปลอดภัย'],
@@ -58,7 +58,7 @@ export async function loadResidentData(lineUserId) {
       announcements: announcements.map(row => ({ id: String(row.id), title: row.title, date: date(row.created_at), category: 'general', categoryLabel: 'ประกาศทั่วไป', summary: row.body, paragraphs: row.body.split(/\r?\n/).filter(Boolean) })),
       office: { name: `สำนักงานนิติบุคคล ${brand}`, contactName: 'เจ้าหน้าที่นิติบุคคล', contactNameStatus: 'สอบถามบิล ใบเสร็จ และข้อมูลห้องพัก',
         phone: process.env.RESIDENT_OFFICE_PHONE?.trim() || '081-234-5678', phoneConfirmed: true,
-        location: settings?.address || 'สอบถามสำนักงาน', days: '', hours: settings?.office_hours || 'สอบถามสำนักงาน', paymentMethod: 'เงินสดที่สำนักงานนิติบุคคล' },
+        location: 'สำนักงานนิติบุคคล', days: 'จันทร์ – อาทิตย์', emergencyPhone: process.env.RESIDENT_EMERGENCY_PHONE?.trim() || '080-880-8800', hours: settings?.office_hours || 'สอบถามสำนักงาน', paymentMethod: 'เงินสดที่สำนักงานนิติบุคคล' },
       historyNotice: 'แสดงเฉพาะบิลที่อนุมัติและระบุผู้รับบิลตรงกับบัญชีของคุณ หากไม่พบบิลย้อนหลัง กรุณาติดต่อสำนักงานเพื่อตรวจสอบ',
     };
   });

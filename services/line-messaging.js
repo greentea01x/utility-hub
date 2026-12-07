@@ -36,7 +36,12 @@ async function call(path, body, headers = {}) {
 }
 
 export async function replyText(replyToken, texts) {
-  if (!token() || typeof replyToken !== 'string' || !replyToken) return { sent: false, skipped: true };
+  if (!token()) {
+    // A deployed webhook without a token looks healthy to LINE but never answers.
+    if (process.env.NODE_ENV === 'production') log('warn', 'LINE reply skipped: LINE_CHANNEL_ACCESS_TOKEN is not set');
+    return { sent: false, skipped: true };
+  }
+  if (typeof replyToken !== 'string' || !replyToken) return { sent: false, skipped: true };
   try {
     return await call('reply', { replyToken, messages: textMessages(texts) });
   } catch (error) {
