@@ -1,11 +1,17 @@
 import pg from 'pg';
 import { connectionString } from './connection.js';
+import { log } from '../lib/log.js';
 
 const { Pool } = pg;
 pg.types.setTypeParser(pg.types.builtins.DATE, (value) => value);
 const pool = new Pool({
   connectionString,
   max: Number(process.env.DB_POOL_SIZE ?? 10),
+});
+pool.on('error', (error) => {
+  log('error', 'Database pool connection error', {
+    code: typeof error.code === 'string' ? error.code : 'UNKNOWN',
+  });
 });
 
 const parameterize = (sql) => {

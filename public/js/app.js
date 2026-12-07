@@ -1,22 +1,63 @@
-const menuButton = document.querySelector('[data-toggle-nav]');
+const menuButtons = [...document.querySelectorAll('[data-toggle-nav]')];
 const sidebar = document.querySelector('#app-sidebar');
+const workspace = document.querySelector('.workspace');
+const bottomNavigation = document.querySelector('.mobile-bottom-nav');
 const mobileViewport = window.matchMedia('(max-width: 760px)');
-function closeNavigation(restoreFocus = false) {
-  document.body.classList.remove('nav-open');
-  menuButton?.setAttribute('aria-expanded', 'false');
-  if (restoreFocus) menuButton?.focus();
+let navigationOpener;
+
+function setNavigationState(open) {
+  const isOpen = open && mobileViewport.matches && Boolean(sidebar);
+  document.body.classList.toggle('nav-open', isOpen);
+  menuButtons.forEach((button) => button.setAttribute('aria-expanded', String(isOpen)));
+  if (sidebar) {
+    sidebar.inert = mobileViewport.matches && !isOpen;
+    if (mobileViewport.matches && !isOpen) sidebar.setAttribute('aria-hidden', 'true');
+    else sidebar.removeAttribute('aria-hidden');
+    if (isOpen) {
+      sidebar.setAttribute('role', 'dialog');
+      sidebar.setAttribute('aria-modal', 'true');
+    } else {
+      sidebar.removeAttribute('role');
+      sidebar.removeAttribute('aria-modal');
+    }
+  }
+  if (workspace) workspace.inert = isOpen;
+  if (bottomNavigation) bottomNavigation.inert = isOpen;
 }
-menuButton?.addEventListener('click', () => {
-  const open = document.body.classList.toggle('nav-open');
-  menuButton.setAttribute('aria-expanded', String(open));
-  if (open) sidebar?.querySelector('a')?.focus();
+
+function closeNavigation(restoreFocus = false) {
+  if (restoreFocus) {
+    if (workspace) workspace.inert = false;
+    if (bottomNavigation) bottomNavigation.inert = false;
+    navigationOpener?.focus();
+  }
+  setNavigationState(false);
+}
+
+menuButtons.forEach((button) => {
+  button.addEventListener('click', () => {
+    if (document.body.classList.contains('nav-open')) {
+      closeNavigation(true);
+      return;
+    }
+    navigationOpener = button;
+    setNavigationState(true);
+    sidebar?.querySelector('[data-close-nav]')?.focus();
+  });
 });
-document.querySelector('[data-close-nav]')?.addEventListener('click', () => closeNavigation(true));
+document.querySelectorAll('[data-close-nav]').forEach((button) => {
+  button.addEventListener('click', () => closeNavigation(true));
+});
 document.addEventListener('keydown', (event) => {
   if (!document.body.classList.contains('nav-open')) return;
-  if (event.key === 'Escape') closeNavigation(true);
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    closeNavigation(true);
+  }
   if (event.key === 'Tab' && mobileViewport.matches && sidebar) {
-    const controls = [...sidebar.querySelectorAll('a, button:not([disabled])')];
+    const controls = [...sidebar.querySelectorAll('a[href], button:not([disabled])')].filter(
+      (control) => control.getClientRects().length > 0,
+    );
     const first = controls[0];
     const last = controls.at(-1);
     if (event.shiftKey && document.activeElement === first) {
@@ -29,8 +70,33 @@ document.addEventListener('keydown', (event) => {
   }
 });
 mobileViewport.addEventListener('change', () => {
-  if (!mobileViewport.matches) closeNavigation();
+  const focusWasInSidebar = sidebar?.contains(document.activeElement);
+  if (mobileViewport.matches && focusWasInSidebar) {
+    if (workspace) workspace.inert = false;
+    menuButtons[0]?.focus();
+  } else if (focusWasInSidebar && document.activeElement?.matches('[data-close-nav]')) {
+    sidebar.querySelector('.nav-link.is-active, .brand')?.focus();
+  }
+  closeNavigation();
 });
+setNavigationState(false);
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) closeNavigation();
+});
+
+const passwordToggle = document.querySelector('[data-toggle-password]');
+const passwordInput =
+  passwordToggle && document.getElementById(passwordToggle.getAttribute('aria-controls'));
+if (passwordToggle && passwordInput) {
+  passwordToggle.hidden = false;
+  passwordToggle.addEventListener('click', () => {
+    const showPassword = passwordInput.type === 'password';
+    passwordInput.type = showPassword ? 'text' : 'password';
+    passwordToggle.setAttribute('aria-pressed', String(showPassword));
+    passwordToggle.setAttribute('aria-label', showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน');
+    passwordToggle.textContent = showPassword ? 'ซ่อน' : 'แสดง';
+  });
+}
 
 function updateReadingButton(form) {
   if (!form?.matches('[data-reading-form]')) return;

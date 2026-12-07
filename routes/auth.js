@@ -2,13 +2,17 @@ import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import pool from '../db/pool.js';
+import { AppError } from '../lib/errors.js';
 
 const credentials = z.object({ username: z.string().min(1), password: z.string().min(1) });
 const router = Router();
 
-router.get('/login', (req, res) => {
+router.get('/login', (req, res, next) => {
   if (req.session.user) return res.redirect('/');
-  return res.render('pages/login', { title: 'เข้าสู่ระบบ', username: '' });
+  return req.session.save((error) => {
+    if (error) return next(new AppError(503, 'DB_UNAVAILABLE', 'ฐานข้อมูลไม่พร้อมใช้งาน'));
+    return res.render('pages/login', { title: 'เข้าสู่ระบบ', username: '' });
+  });
 });
 
 router.post('/login', async (req, res, next) => {

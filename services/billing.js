@@ -34,9 +34,22 @@ export async function generateDrafts(period, userId) {
         [room.id, period],
       );
       if (existing && existing.status !== 'Draft') continue;
+      // Capture ownership only for new bills. A current occupant must never
+      // inherit an earlier occupant's existing draft or historical documents.
+      let tenantId = null;
+      if (!existing) {
+        const [[tenant]] = await connection.execute(
+          `SELECT id FROM tenants WHERE room_id = ? AND status = 'Active'
+           AND move_out_date IS NULL
+           AND date_trunc('month', move_in_date)::date <= CAST(? || '-01' AS DATE)
+           FOR SHARE`,
+          [room.id, period],
+        );
+        tenantId = tenant?.id ?? null;
+      }
       const [billRows] = await connection.execute(
-        "INSERT INTO bills (room_id, period, due_date) VALUES (?, ?, ?) ON CONFLICT (room_id, period) DO UPDATE SET due_date = EXCLUDED.due_date, updated_at = CURRENT_TIMESTAMP WHERE bills.status = 'Draft' RETURNING id",
-        [room.id, period, dueDate.toISOString().slice(0, 10)],
+        "INSERT INTO bills (room_id, tenant_id, period, due_date) VALUES (?, ?, ?, ?) ON CONFLICT (room_id, period) DO UPDATE SET due_date = EXCLUDED.due_date, updated_at = CURRENT_TIMESTAMP WHERE bills.status = 'Draft' RETURNING id",
+        [room.id, tenantId, period, dueDate.toISOString().slice(0, 10)],
       );
       if (!billRows.length) continue;
       const billId = billRows[0].id;
@@ -92,7 +105,8 @@ export async function approveBills(billIds, userId) {
   return withTx(async (connection) => {
     const result = { approved: 0, already_approved: 0, not_found: 0 };
     for (const billId of billIds) {
-      const columns = 'id, room_id, period, status, due_date, total, approved_at, approved_by';
+      const columns =
+        'id, room_id, tenant_id, period, status, due_date, total, approved_at, approved_by';
       const [[bill]] = await connection.execute(
         `SELECT ${columns} FROM bills WHERE id = ? FOR UPDATE`,
         [billId],

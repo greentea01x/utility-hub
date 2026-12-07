@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#79616f" />
+    <title>ตัวอย่างเวอร์ชันมือถือ · Condo one</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/mobile-preview/styles.css" />
+    <script src="/mobile-preview/preview.js" defer></script>
+  </head>
+  <body>
+    <main class="preview-layout">
+      <aside class="preview-controls">
+        <a class="preview-brand" href="/dashboard" aria-label="Condo one · เปิดหน้าภาพรวม">
+          <img src="/images/condo-one-logo.svg" alt="" width="48" height="48" />
+          <span class="preview-brand-copy"
+            ><strong>Condo one</strong><span>ระบบบริหารคอนโด</span></span
+          >
+        </a>
+        <p class="eyebrow">อบอุ่น เรียบง่าย ใช้งานคล่อง</p>
+        <h1>ทุกงานคอนโด<br />อยู่ในมือคุณ</h1>
+        <p class="preview-intro">
+          ลองใช้งานเว็บบนหน้าจอมือถือ พร้อมสีและรายละเอียดชุดใหม่ของ Condo one
+        </p>
+        <p class="preview-note">
+          เข้าสู่ระบบด้วยบัญชีเดิมเพื่อทดลองใช้งาน หน้าจอนี้เชื่อมกับระบบจริง
+          การกดบันทึกจะบันทึกข้อมูลตามปกติ
+        </p>
+        <div class="preview-settings">
+          <label for="preview-width">ขนาดหน้าจอ</label>
+          <select id="preview-width">
+            <option value="390">390 px · มือถือทั่วไป</option>
+            <option value="320">320 px · จอเล็ก</option>
+            <option value="430">430 px · จอใหญ่</option>
+          </select>
+          <label for="preview-page">เลือกหน้าที่ต้องการดู</label>
+          <select id="preview-page">
+            <option value="/login">เข้าสู่ระบบ</option>
+            <option value="/dashboard">ภาพรวมและยอดสรุป</option>
+            <option value="/readings">จดมิเตอร์และข้อมูลช่าง</option>
+            <option value="/bills">บิลประจำเดือน</option>
+            <option value="/payments">รับชำระเงิน</option>
+            <option value="/payments/history">ประวัติและใบเสร็จ</option>
+            <option value="/rooms">ห้องพัก</option>
+            <option value="/tenants">ผู้เช่า</option>
+            <option value="/announcements">ประกาศ</option>
+            <option value="/reports">รายงาน</option>
+            <option value="/reports/arrears">รายงานค้างชำระ</option>
+            <option value="/settings">ตั้งค่าและอัตราค่าบริการ</option>
+            <option value="/users">ผู้ใช้งานระบบ</option>
+          </select>
+          <p class="page-help">
+            เมนูและข้อมูลที่เข้าถึงได้ขึ้นอยู่กับสิทธิ์บัญชี ใบเสร็จเปิดได้จากรายการในประวัติรับชำระ
+          </p>
+        </div>
+        <a class="desktop-link" href="/dashboard" target="_blank" rel="noopener"
+          >เปิดเว็บเดสก์ท็อป ↗</a
+        >
+        <div class="palette" aria-label="ชุดสีเขียวเสจ พลัม โรส คอรัล และพีช เหมือนเว็บเดสก์ท็อป">
+          <div class="palette-swatches" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <span>สีเดียวกันทุกหน้าจอ</span>
+        </div>
+      </aside>
+      <section class="device-stage" aria-label="หน้าจอตัวอย่างมือถือ">
+        <div class="device" data-device-width="390">
+          <iframe id="mobile-screen" src="/login" title="เว็บบนหน้าจอมือถือ"></iframe>
+        </div>
+        <p class="preview-status" role="status">390 × 844 · เข้าสู่ระบบ</p>
+      </section>
+    </main>
+  </body>
+</html>

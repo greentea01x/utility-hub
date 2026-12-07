@@ -2,7 +2,7 @@ INSERT INTO users (username, display_name, password_hash, role)
 VALUES ('admin', 'ผู้ดูแลระบบ', '__ADMIN_PASSWORD_HASH__', 'admin');
 
 INSERT INTO settings (id, apartment_name, address, phone, office_hours, due_day)
-VALUES (1, 'สุขธารา เรสซิเดนซ์', 'กรุงเทพมหานคร', '020000000', '09:00–17:00 น.', 5);
+VALUES (1, 'Condo one', 'กรุงเทพมหานคร', '020000000', '09:00–17:00 น.', 5);
 
 INSERT INTO rooms (room_number, floor, area_sqm, status, water_baseline, electric_baseline)
 SELECT (floor_no::text || LPAD(room_no::text, 2, '0')), floor_no,
@@ -13,10 +13,8 @@ SELECT (floor_no::text || LPAD(room_no::text, 2, '0')), floor_no,
 FROM generate_series(1, 5) AS floors(floor_no)
 CROSS JOIN generate_series(1, 16) AS rooms(room_no);
 
-INSERT INTO tenants (room_id, full_name, phone, move_in_date, status, line_user_id, line_linked_at)
-SELECT r.id, 'ผู้พักอาศัยห้อง ' || r.room_number, '08' || LPAD(r.id::text, 8, '0'), DATE '2026-01-01', 'Active',
-       CASE WHEN r.id <= 54 THEN 'U-demo-' || LPAD(r.id::text, 3, '0') END,
-       CASE WHEN r.id <= 54 THEN TIMESTAMPTZ '2026-01-01 09:00:00+07' END
+INSERT INTO tenants (room_id, full_name, phone, move_in_date, status)
+SELECT r.id, 'ผู้พักอาศัยห้อง ' || r.room_number, '08' || LPAD(r.id::text, 8, '0'), DATE '2026-01-01', 'Active'
 FROM rooms r WHERE r.id <= 67;
 
 INSERT INTO rates (utility_type, unit_price, effective_from, created_by)

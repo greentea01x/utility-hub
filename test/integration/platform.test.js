@@ -87,7 +87,7 @@ describe(
       (SELECT count(*)::int FROM tenants WHERE line_user_id IS NOT NULL) AS linked,
       (SELECT count(*)::int FROM users) AS users,
       (SELECT count(*)::int FROM bills) AS bills`);
-      assert.deepEqual(rows[0], { rooms: 80, tenants: 67, linked: 54, users: 1, bills: 0 });
+      assert.deepEqual(rows[0], { rooms: 80, tenants: 67, linked: 0, users: 1, bills: 0 });
       const rates = await db.pool.query(
         'SELECT utility_type, unit_price FROM rates ORDER BY utility_type',
       );
@@ -335,8 +335,11 @@ describe(
       await recordDemo();
       assert.equal((await generateDrafts('2026-09', 1)).generated, 1);
       assert.equal((await generateDrafts('2026-09', 1)).generated, 0);
-      const { rows } = await db.pool.query('SELECT id, total, subtotal, status FROM bills');
+      const { rows } = await db.pool.query(
+        'SELECT id, tenant_id, total, subtotal, status FROM bills',
+      );
       assert.equal(rows.length, 1);
+      assert.equal(rows[0].tenant_id, '21');
       assert.equal(rows[0].total, '1790.00');
       assert.equal(rows[0].subtotal, '1790.00');
       assert.equal(rows[0].status, 'Draft');
@@ -357,6 +360,61 @@ describe(
       });
       assert.equal((await generateDrafts('2026-09', 1)).generated, 0);
       assert.equal((await db.pool.query('SELECT total FROM bills')).rows[0].total, '1808.00');
+    });
+
+    it('preserves draft ownership after a room changes occupant and leaves historical periods unassigned', async () => {
+      const original = await draftDemo();
+      assert.equal(original.tenant_id, '21');
+      await db.pool.query(
+        "UPDATE tenants SET status = 'Inactive', move_out_date = '2026-09-30' WHERE id = 21",
+      );
+      const replacement = await db.pool
+        .query(`INSERT INTO tenants (room_id, full_name, phone, move_in_date)
+        VALUES (21, 'Replacement test resident', '0812345678', '2026-10-01') RETURNING id`);
+      await generateDrafts('2026-09', 1);
+      assert.equal(
+        (await db.pool.query('SELECT tenant_id FROM bills WHERE id = $1', [original.id])).rows[0]
+          .tenant_id,
+        '21',
+      );
+      // August has seed readings, but belongs before the replacement's occupancy.
+      await generateDrafts('2026-08', 1);
+      assert.equal(
+        (
+          await db.pool.query(
+            "SELECT tenant_id FROM bills WHERE period = '2026-08' AND room_id = 21",
+          )
+        ).rows[0].tenant_id,
+        null,
+      );
+      await recordDemo('2026-10');
+      await generateDrafts('2026-10', 1);
+      assert.equal(
+        (
+          await db.pool.query(
+            "SELECT tenant_id FROM bills WHERE period = '2026-10' AND room_id = 21",
+          )
+        ).rows[0].tenant_id,
+        replacement.rows[0].id,
+      );
+    });
+
+    it('adds nullable bill ownership without backfilling legacy rows and preserves it on repeated upgrades', async () => {
+      await draftDemo();
+      await db.pool.query('ALTER TABLE bills DROP COLUMN tenant_id CASCADE');
+      const migration = await readFile(
+        new URL('../../db/migrations/006-bill-resident-ownership.sql', import.meta.url),
+        'utf8',
+      );
+      await db.pool.query(migration);
+      await db.pool.query(migration);
+      assert.equal((await db.pool.query('SELECT tenant_id FROM bills')).rows[0].tenant_id, null);
+      await generateDrafts('2026-09', 1);
+      assert.equal((await db.pool.query('SELECT tenant_id FROM bills')).rows[0].tenant_id, null);
+      await db.pool.query('UPDATE bills SET tenant_id = 21');
+      await db.pool.query(migration);
+      assert.equal((await db.pool.query('SELECT tenant_id FROM bills')).rows[0].tenant_id, '21');
+      await assert.rejects(db.pool.query('UPDATE bills SET tenant_id = 999999'), { code: '23503' });
     });
 
     it('serializes concurrent generation without duplicate bills or line items', async () => {
@@ -447,7 +505,7 @@ describe(
       assert.deepEqual(rows[0], { payments: 1, receipts: 1, status: 'Paid' });
       const receipt = await browser.request(`/receipts/${payment.receipt_id}`);
       assert.equal(receipt.status, 200);
-      assert.match(receipt.text, /1790\.00/);
+      assert.match(receipt.text, /1,?790\.00/);
       assert.equal(
         (await browser.request('/api/dashboard/summary?period=2026-09')).json.data.paid,
         1,
@@ -472,6 +530,9 @@ describe(
     });
 
     it('consumes a LINE link code once under concurrent requests', async () => {
+      await db.pool.query(
+        'UPDATE tenants SET line_user_id = NULL, line_linked_at = NULL WHERE id = 21',
+      );
       const code = await createLinkCode(21);
       assert.match(code, /^[A-F0-9]{6}$/);
       const results = await Promise.all([
@@ -488,19 +549,66 @@ describe(
     });
 
     it('rejects expired link codes and rolls back code use when the LINE identity is already linked', async () => {
+      await db.pool.query(
+        'UPDATE tenants SET line_user_id = NULL, line_linked_at = NULL WHERE id IN (21, 22)',
+      );
       const expired = await createLinkCode(21);
       await db.pool.query(
         "UPDATE link_codes SET expires_at = CURRENT_TIMESTAMP - INTERVAL '1 second' WHERE code = $1",
         [expired],
       );
       assert.equal(await consumeLinkCode(expired, 'U-integration-expired'), false);
+      const existingLineUser = `U${'1'.repeat(32)}`;
+      await db.pool.query(
+        'UPDATE tenants SET line_user_id = $1, line_linked_at = CURRENT_TIMESTAMP WHERE id = 1',
+        [existingLineUser],
+      );
       const code = await createLinkCode(22);
-      await assert.rejects(consumeLinkCode(code, 'U-demo-001'), { code: '23505' });
+      await assert.rejects(consumeLinkCode(code, existingLineUser), { code: '23505' });
       assert.equal(
         (await db.pool.query('SELECT used_at FROM link_codes WHERE code = $1', [code])).rows[0]
           .used_at,
         null,
       );
+      assert.equal(await consumeLinkCode(code, 'U-integration-valid'), true);
+    });
+
+    it('invalidates earlier codes and refuses rebinding an established LINE identity', async () => {
+      await db.pool.query(
+        'UPDATE tenants SET line_user_id = NULL, line_linked_at = NULL WHERE id = 21',
+      );
+      const oldCode = await createLinkCode(21);
+      const newCode = await createLinkCode(21);
+      assert.equal(await consumeLinkCode(oldCode, 'U-integration-old'), false);
+      assert.equal(await consumeLinkCode(newCode, 'U-integration-current'), true);
+      const laterCode = await createLinkCode(21);
+      assert.equal(await consumeLinkCode(laterCode, 'U-integration-other'), false);
+      assert.equal(
+        (await db.pool.query('SELECT line_user_id FROM tenants WHERE id = 21')).rows[0]
+          .line_user_id,
+        'U-integration-current',
+      );
+      assert.equal(await consumeLinkCode(laterCode, 'U-integration-current'), true);
+    });
+
+    it('refuses linking when a tenancy ends or its room is no longer occupied', async () => {
+      await db.pool.query(
+        'UPDATE tenants SET line_user_id = NULL, line_linked_at = NULL WHERE id = 21',
+      );
+      const code = await createLinkCode(21);
+      await db.pool.query("UPDATE tenants SET status = 'Inactive' WHERE id = 21");
+      assert.equal(await consumeLinkCode(code, 'U-integration-inactive'), false);
+      await assert.rejects(createLinkCode(21), { code: 'TENANT_NOT_ACTIVE' });
+      await db.pool.query(
+        "UPDATE tenants SET status = 'Active', move_out_date = CURRENT_DATE WHERE id = 21",
+      );
+      assert.equal(await consumeLinkCode(code, 'U-integration-moved-out'), false);
+      await assert.rejects(createLinkCode(21), { code: 'TENANT_NOT_ACTIVE' });
+      await db.pool.query('UPDATE tenants SET move_out_date = NULL WHERE id = 21');
+      await db.pool.query("UPDATE rooms SET status = 'Inactive' WHERE id = 21");
+      assert.equal(await consumeLinkCode(code, 'U-integration-room-inactive'), false);
+      await assert.rejects(createLinkCode(21), { code: 'TENANT_NOT_ACTIVE' });
+      await db.pool.query("UPDATE rooms SET status = 'Occupied' WHERE id = 21");
       assert.equal(await consumeLinkCode(code, 'U-integration-valid'), true);
     });
 

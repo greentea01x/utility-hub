@@ -274,6 +274,9 @@ describe(
     });
 
     it('audits LINE linking once as a webhook action without storing the one-time code', async () => {
+      await db.pool.query(
+        'UPDATE tenants SET line_user_id = NULL, line_linked_at = NULL WHERE id = 21',
+      );
       const code = await createLinkCode(21);
       const result = await Promise.all([
         consumeLinkCode(code, 'U-audit-a'),
@@ -316,6 +319,9 @@ describe(
 
     it('rolls back each implemented business mutation when its audit insert fails', async () => {
       const billId = await draft();
+      await db.pool.query(
+        'UPDATE tenants SET line_user_id = NULL, line_linked_at = NULL WHERE id = 21',
+      );
       const code = await createLinkCode(21);
       const tenantBefore = (await db.pool.query('SELECT line_user_id FROM tenants WHERE id = 21'))
         .rows[0].line_user_id;

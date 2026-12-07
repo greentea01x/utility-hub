@@ -10,7 +10,9 @@
 
 ## ชื่อระบบแบบสั้น
 
-**UtilityHub**
+**Condo one**
+
+ใช้ตัวสะกดนี้เป็นชื่อระบบและชื่อคอนโดตัวอย่างตลอดการนำเสนอ เว็บไซต์ หน้าจอจำลอง ใบแจ้งค่าน้ำ–ค่าไฟ และเอกสารค่าส่วนกลาง (ปรับชื่อ 17 พฤศจิกายน 2026)
 
 ---
 
@@ -1158,4 +1160,4 @@ Development of a Web-Based Apartment Utility and Common Area Fee Management Syst
 
 **ชื่อระบบ**
 
-Juristic platform
+Condo one

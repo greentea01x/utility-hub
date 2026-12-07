@@ -103,8 +103,8 @@ describe(
       for (const page of navigationFor('admin')) {
         const result = await admin.request(page.href);
         assert.equal(result.status, 200, page.href);
-        assert.match(result.text, /สุขธารา เรสซิเดนซ์/);
-        assert.doesNotMatch(result.text, /UtilityHub|password_hash/);
+        assert.match(result.text, /Condo one/);
+        assert.doesNotMatch(result.text, /UtilityHub|สุขธารา เรสซิเดนซ์|ศุภาลัย เรสซิเดนซ์|password_hash/);
       }
       for (const path of ['/payments/history?period=2026-09', '/dashboard?period=2026-09']) {
         assert.equal((await admin.request(path)).status, 200, path);
@@ -160,12 +160,16 @@ describe(
       assert.match(history.text, /222.22/);
       assert.doesNotMatch(history.text, /111.11/);
       const receipt = (
-        await db.pool.query('SELECT receipt_number FROM receipts ORDER BY id DESC LIMIT 1')
-      ).rows[0].receipt_number;
+        await db.pool.query('SELECT id, receipt_number FROM receipts ORDER BY id DESC LIMIT 1')
+      ).rows[0];
       assert.match(
-        (await admin.request(`/payments/history?period=2026-09&q=${receipt}`)).text,
+        (await admin.request(`/payments/history?period=2026-09&q=${receipt.receipt_number}`)).text,
         /222.22/,
       );
+      const printedReceipt = await admin.request(`/receipts/${receipt.id}`);
+      assert.equal(printedReceipt.status, 200);
+      assert.match(printedReceipt.text, /<h1>Condo one<\/h1>/);
+      assert.doesNotMatch(printedReceipt.text, /สุขธารา เรสซิเดนซ์|ศุภาลัย เรสซิเดนซ์/);
       assert.doesNotMatch(
         (await admin.request('/payments/history?period=2026-09&q=000')).text,
         /222.22/,
@@ -173,16 +177,18 @@ describe(
     });
     it('renames legacy branding without overwriting a customized residence name', async () => {
       const migration = await readFile(
-        new URL('../../db/migrations/003-residence-name.sql', import.meta.url),
+        new URL('../../db/migrations/005-condo-one-brand.sql', import.meta.url),
         'utf8',
       );
-      await db.pool.query("UPDATE settings SET apartment_name = 'UtilityHub Apartment'");
-      await db.pool.query(migration);
-      await db.pool.query(migration);
-      assert.equal(
-        (await db.pool.query('SELECT apartment_name FROM settings')).rows[0].apartment_name,
-        'สุขธารา เรสซิเดนซ์',
-      );
+      for (const previousName of ['UtilityHub Apartment', 'สุขธารา เรสซิเดนซ์', 'ศุภาลัย เรสซิเดนซ์']) {
+        await db.pool.query('UPDATE settings SET apartment_name = $1', [previousName]);
+        await db.pool.query(migration);
+        await db.pool.query(migration);
+        assert.equal(
+          (await db.pool.query('SELECT apartment_name FROM settings')).rows[0].apartment_name,
+          'Condo one',
+        );
+      }
       await db.pool.query("UPDATE settings SET apartment_name = 'Custom residence'");
       await db.pool.query(migration);
       assert.equal(

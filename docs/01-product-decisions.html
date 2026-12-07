@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Product Decisions &amp; Scope · Juristic Platform</title>
+<title>Product Decisions &amp; Scope · Condo one</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -172,7 +172,7 @@ pre.mermaid{background:transparent;border:0;padding:0;text-align:center;font-fam
 </head>
 <body>
 <header class="doc-header">
-  <div class="crumbs">Juristic Platform · Documentation</div>
+  <div class="crumbs">Condo one · Documentation</div>
   <h1>Product Decisions &amp; Scope</h1>
   <div class="meta"><span><b>Owner:</b> Lead of Product</span><span><b>Date:</b> 2026-09-06</span><span><b>Status:</b> Approved v1.0</span><span><b>Version:</b> 1.0</span></div>
 </header>
@@ -181,7 +181,7 @@ pre.mermaid{background:transparent;border:0;padding:0;text-align:center;font-fam
   <main class="content" id="content">
 <section id="purpose">
 <h2>Purpose &amp; how to read</h2>
-<p>This document is the product contract for <b>Juristic Platform</b>. The PRD says what the system is for;
+<p>This document is the product contract for <b>Condo one</b>. The PRD says what the system is for;
 this document decides every question the PRD leaves open, so that the engineering specification, the UI design
 and the test plan can be written against one answer instead of three guesses. Every later document cites
 decisions by id (<code>D-01</code> … <code>D-47</code>) rather than restating them.</p>
@@ -223,7 +223,7 @@ users are Thai. Bill statuses are exactly <span class="badge draft">Draft</span>
 <h2>Product summary</h2>
 
 <h3>Elevator pitch</h3>
-<blockquote>Juristic Platform is a web application that lets an apartment's juristic person manage the three
+<blockquote>Condo one is a web application that lets an apartment's juristic person manage the three
 charges a tenancy actually generates every month — water, electricity and the common area fee — without
 touching rent. Staff walk the building with a phone and type each room's water and electricity meter
 readings; the system subtracts last month's reading to get the units used and prices them automatically,
@@ -247,22 +247,20 @@ aloud stays as written in the PRD.</p>
 <h3>Product name</h3>
 <div class="grid">
   <div class="card">
-    <h4>Juristic Platform <span class="badge ok">chosen</span></h4>
-    <p>The single product name in English. Used in every document title, the repository, the code, the login
-    page and the browser tab title. The login page pairs it with the Thai subtitle
-    ระบบจัดการค่าน้ำ ค่าไฟ และค่าส่วนกลาง.</p>
+    <h4>Condo one <span class="badge ok">chosen</span></h4>
+    <p>Use this exact spelling and capitalization for the website, presentation and document titles.
+    The login page pairs it with the Thai subtitle ระบบจัดการค่าน้ำ ค่าไฟ และค่าส่วนกลาง.</p>
   </div>
   <div class="card">
-    <h4>UtilityHub <span class="badge bad">deleted</span></h4>
-    <p>The short name at the top of the PRD is superseded by <i>Juristic platform</i> at the bottom of the same
-    PRD, and by the template, repository and directory names that already exist. It is removed rather than
-    reconciled, and must not appear in any artifact.</p>
+    <h4>Presentation naming — 17 November 2026</h4>
+    <p>The demo condominium is also named Condo one. Use the same name on Excel mockups, meter records,
+    utility bills, common area fee documents and LINE previews. Existing technical repository and
+    package identifiers remain unchanged.</p>
   </div>
   <div class="card">
     <h4>What the tenant sees</h4>
-    <p>Neither name. The receipt letterhead carries only the apartment's own name, address, phone and — when
-    Settings holds one — tax ID, because the receipt is issued by the juristic person. LINE messages carry no
-    product branding and are signed <code>— นิติบุคคล {apartment_name}</code>.</p>
+    <p>The receipt letterhead carries the apartment's own identity from Settings, named Condo one in
+    the demo. LINE announcements are signed <code>— นิติบุคคล Condo one</code>.</p>
   </div>
 </div>
 <p>Full decision and reasoning: <a href="#d-01">D-01</a>.</p>
@@ -470,7 +468,7 @@ reason; a Paid bill is corrected only after the cash is returned and the payment
 <table>
 <thead><tr><th style="width:62px">ID</th><th style="width:20%">Question</th><th>Decision</th><th style="width:22%">Rationale</th><th style="width:96px">Affects</th></tr></thead>
 <tbody>
-<tr id="d-01"><td><b>D-01</b></td><td>Is the product called UtilityHub or Juristic Platform, and which name appears in the UI header, LINE messages, the receipt letterhead and the document set? (merges Q-P-01)</td><td>"Juristic Platform" is the single product name in English, used in every document title, the repo, the code, the login screen and the browser tab title. "UtilityHub" is deleted from the PRD and never used again. The Thai/English thesis titles in the PRD are unchanged. In the running app the top-left header shows the apartment name from Settings (demo seed: "ศุภาลัย เรสซิเดนซ์") with the system name "Juristic Platform" in 11px muted text underneath; the login page shows "Juristic Platform" as the H1 plus the Thai subtitle "ระบบจัดการค่าน้ำ ค่าไฟ และค่าส่วนกลาง". The receipt letterhead carries ONLY the apartment's own name, address, tax ID and phone from Settings — never the software name, because the receipt is issued by the juristic person, not by the software. LINE messages carry no product branding at all; where a signature is needed they are signed "— นิติบุคคล {apartment_name}" (one space after นิติบุคคล), because the tenant sees the apartment's Official Account, not a product.</td><td>The HTML template, the repo directory and every existing artifact already say Juristic Platform, so one edit in the PRD is cheaper than renaming everything else. Separating the software name from the letterhead is not cosmetic: a receipt headed with a software brand is not usable by the tenant.</td><td><span class="badge info">engineer</span> <span class="badge fee">designer</span> <span class="badge warn">tester</span></td></tr>
+<tr id="d-01"><td><b>D-01</b></td><td>Which name appears throughout the presentation, website, LINE previews and document set?</td><td>Updated 17 November 2026: <b>Condo one</b> is the exact display name for the product and the demo condominium. Use it on every document title, the login screen, the browser tab, mockups, Excel examples, utility bills and common area fee documents. Existing technical repository, package and file identifiers stay unchanged. The runtime apartment identity remains sourced from Settings, with demo value <code>Condo one</code>. Receipt letterheads show the apartment identity and LINE announcements use <code>— นิติบุคคล {apartment_name}</code>, producing <code>— นิติบุคคล Condo one</code> in this demo.</td><td>The user requested one consistent name across the entire presentation and website. This display-name decision supersedes earlier naming decisions.</td><td><span class="badge info">engineer</span> <span class="badge fee">designer</span> <span class="badge warn">tester</span></td></tr>
 <tr id="d-02"><td><b>D-02</b></td><td>Is the UI Thai-only, and how do the English page identifiers and the four bill statuses appear to users? (merges Q-P-16)</td><td>Thai-only UI, no language switcher, no i18n framework — Thai strings are written directly in the templates. English survives only as identifiers in the database, routes, API payloads, test selectors and this documentation set. Fixed mapping, to be used verbatim everywhere. Statuses: Draft = ฉบับร่าง, Unpaid = รอชำระ, Paid = ชำระแล้ว, Overdue = เกินกำหนด. Pages: Login = เข้าสู่ระบบ, Dashboard = ภาพรวม, Rooms = ห้องพัก, Tenants = ผู้เช่า, Meter Reading = จดมิเตอร์, Monthly Billing = บิลประจำเดือน, Bill Detail = รายละเอียดบิล, Payment = รับชำระเงิน, Receipt = ใบเสร็จ, Announcements = ประกาศ, Reports = รายงาน, Settings = ตั้งค่า, Users = ผู้ใช้งานระบบ (D-46). Primary buttons: Approve &amp; Send = อนุมัติและส่งบิล, Confirm Cash Payment = ยืนยันรับเงินสด, Print Receipt = พิมพ์ใบเสร็จ, Save = บันทึก. Every element that renders a status must carry a stable test hook data-status="Draft|Unpaid|Paid|Overdue" so tests assert on the English identifier while the human reads Thai.</td><td>Users are Thai; the English page names in the PRD are engineering identifiers, not user-facing copy. The data-status hook gives QA stable selectors for free and removes the only real argument for a bilingual UI.</td><td><span class="badge info">engineer</span> <span class="badge fee">designer</span> <span class="badge warn">tester</span></td></tr>
 <tr id="d-03"><td><b>D-03</b></td><td>What are the binding currency, number, date and timezone formats?</td><td>Timezone Asia/Bangkok everywhere; the server sets TZ=Asia/Bangkok and MySQL time_zone='+07:00'; no UTC is ever shown to a user. Gregorian years only (2026), never Buddhist Era, in UI, LINE and receipt. Money: thousands separator, two decimals in tables, on Bill Detail and on the receipt (1,790.00); the unit is written "บาท" after the number in LINE messages and in sentence text (1,790 บาท) and trailing ".00" is dropped there. The ฿ glyph is permitted in this documentation set and in static mockups where space is tight; the running application and every LINE message write the number followed by "บาท", because the glyph renders inconsistently in the LINE client — this narrows the doc-set convention, it does not forbid it. Table money columns are right-aligned with font-variant-numeric: tabular-nums. Meter readings and units are integers with thousands separators (1,260 / 10 หน่วย). Room area is written 30 ตร.ม. Dates: UI lists and forms use d MMM yyyy Thai short (3 ก.ย. 2026); LINE messages and the receipt use full Thai month (3 กันยายน 2026); the database and every API payload use ISO 8601 (2026-09-03); the billing period key is YYYY-MM (2026-09) and is displayed as "กันยายน 2026". Time of day is 24-hour with the suffix น. (14:30 น.).</td><td>Three documents, three screens and one LINE template will otherwise each invent their own format. Fixing it once makes every example in the doc set and every test assertion copy-pasteable.</td><td><span class="badge info">engineer</span> <span class="badge fee">designer</span> <span class="badge warn">tester</span></td></tr>
 <tr id="d-04"><td><b>D-04</b></td><td>One building, several buildings, or multiple properties? (merges Q-P-17)</td><td>Exactly one property and one building. Settings holds a single apartment profile (name, address, tax ID, phone, office hours, due day). Rooms are keyed by a room code that is a free VARCHAR(10) unique across the system — the seed uses plain numbers (205), but the column tolerates "A-205" so a future building prefix needs no migration. There is no building table, no building column, no building filter, and no property scoping in any query. Multi-building and multi-property are explicit non-goals recorded in the limitations list (D-05).</td><td>Matches the single ข้อมูลอพาร์ตเมนต์ section in PRD §12 and the 80-room Dashboard example. Reserving the room-code format costs nothing and keeps the door open without paying for it now.</td><td><span class="badge info">engineer</span> <span class="badge warn">tester</span></td></tr>
@@ -601,7 +599,7 @@ reason; a Paid bill is corrected only after the cash is returned and the payment
 <li>PRD §12's sentence granting Confirm Cash Payment to เจ้าหน้าที่ contradicts §4 and is treated as a drafting error; §4 wins (D-36). This is the single place where a decision overrides literal PRD text, and it must be flagged in the document set.</li>
 <li>PRD §16's ยอดค่าน้ำ 18,500 and ยอดค่าไฟ 62,500, and PRD §19's 35 ตร.ม. example room, are illustrative and not reproducible at the stated rates and seed; only the room counts and the 70,350 common area total are treated as reproducible (D-44).</li>
 <li>PRD §28's calendar values (5 ก.ย. 2026, 3 ก.ย. 2026, REC-202609-000852) are documentation and mockup values. Every document uses them verbatim in examples; the live demo reproduces the arithmetic against relative dates, because due date, overdue display and receipt number are all functions of the run date (D-44).</li>
-<li>'UtilityHub' at the top of the PRD is superseded by 'Juristic platform' at the bottom and by the existing template, repo and directory names; it is deleted rather than reconciled (D-01).</li>
+<li>Use the exact display name Condo one throughout the website, presentation and demo documents. Technical repository and package names remain unchanged (D-01, updated 17 November 2026).</li>
 <li>The juristic office is not VAT-registered for these charges and issues a plain ใบเสร็จรับเงิน; the tenant does not require a tax invoice (D-27). If a tax ID is unavailable the letterhead simply omits that line, which is why it is the one optional field on the receipt.</li>
 <li>The receipt example REC-202609-000852 implies a continuous counter, since a 67-room building cannot reach 852 receipts within one month; the seed reproduces the 852 by starting the counter at an offset, which is one documented source of gaps in the sequence (D-27, D-44).</li>
 <li>Water and electricity meters in the building are whole-unit mechanical meters with no fractional dial, so readings are integers (D-16). Switching to DECIMAL later is a single migration.</li>

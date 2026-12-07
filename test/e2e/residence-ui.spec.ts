@@ -6,7 +6,7 @@ test.describe('Residence interface', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/login');
     await page.getByLabel('ชื่อผู้ใช้').fill(process.env.E2E_ADMIN_USERNAME ?? 'admin');
-    await page.getByLabel('รหัสผ่าน').fill(password!);
+    await page.getByLabel('รหัสผ่าน', { exact: true }).fill(password!);
     await page.getByRole('button', { name: 'เข้าสู่ระบบ' }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
   });
@@ -14,7 +14,7 @@ test.describe('Residence interface', () => {
     page,
   }) => {
     await page.goto('/dashboard?period=2026-09');
-    await expect(page).toHaveTitle(/สุขธารา เรสซิเดนซ์/);
+    await expect(page).toHaveTitle(/Condo one/);
     await expect(page.locator('.kpi')).toHaveCount(10);
     await expect(page.locator('.usage-chart')).toHaveCount(2);
     await expect(page.locator('.usage-chart').first().locator('rect.chart-bar')).toHaveCount(12);

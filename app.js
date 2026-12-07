@@ -2,11 +2,12 @@ import express from 'express';
 import session from 'express-session';
 import connectPgSimple from 'connect-pg-simple';
 import helmet from 'helmet';
-import { rateLimit } from 'express-rate-limit';
+import { createLoginLimiter } from './middleware/login-limit.js';
 import pool from './db/pool.js';
 import { csrf } from './middleware/csrf.js';
 import { requireAuth, requirePageAccess } from './middleware/auth.js';
 import { errors, notFound } from './middleware/errors.js';
+import { AppError } from './lib/errors.js';
 import authRoutes from './routes/auth.js';
 import dashboardRoutes from './routes/dashboard.js';
 import internalRoutes, { healthz } from './routes/internal.js';
@@ -17,6 +18,7 @@ import readingsRoutes from './routes/readings.js';
 import billsRoutes from './routes/bills.js';
 import paymentsRoutes from './routes/payments.js';
 import lineRoutes from './routes/line.js';
+import residentRoutes from './routes/resident.js';
 import notificationsRoutes from './routes/notifications.js';
 import announcementsRoutes from './routes/announcements.js';
 import reportsRoutes from './routes/reports.js';
@@ -46,7 +48,14 @@ app.set('views', new URL('./views', import.meta.url).pathname);
 app.use(
   helmet({
     contentSecurityPolicy: {
-      directives: { defaultSrc: ["'self'"], styleSrc: ["'self'"], scriptSrc: ["'self'"] },
+      directives: {
+        defaultSrc: ["'self'"],
+        styleSrc: ["'self'"],
+        scriptSrc: [(req) => req.path.startsWith('/resident/') ? "'self' https://static.line-scdn.net" : "'self'"],
+        connectSrc: [(req) => req.path.startsWith('/resident/') ? "'self' https://api.line.me https://access.line.me https://liff.line.me" : "'self'"],
+        // Local HTTP previews must retain their origin through login redirects.
+        upgradeInsecureRequests: ['development', 'test'].includes(app.get('env')) ? null : [],
+      },
     },
   }),
 );
@@ -54,23 +63,7 @@ app.use(express.static(new URL('./public', import.meta.url).pathname));
 app.use('/line', express.raw({ type: 'application/json' }), lineRoutes);
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
-app.use(
-  session({
-    store: sessionStore,
-    secret: process.env.SESSION_SECRET,
-    resave: false,
-    saveUninitialized: false,
-    rolling: true,
-    cookie: {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-      maxAge: 8 * 60 * 60 * 1000,
-    },
-  }),
-);
 app.use((req, res, next) => {
-  res.locals.session = req.session;
   Object.assign(res.locals, {
     residenceName,
     currentPeriod,
@@ -92,19 +85,32 @@ app.use((req, res, next) => {
   });
   next();
 });
-app.use('/internal', internalRoutes);
 app.get('/healthz', healthz);
+app.get('/internal/healthz', healthz);
+const persistedSession = session({
+  store: sessionStore,
+  secret: process.env.SESSION_SECRET,
+  resave: false,
+  saveUninitialized: false,
+  rolling: true,
+  cookie: {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    maxAge: 8 * 60 * 60 * 1000,
+  },
+});
+app.use((req, res, next) => {
+  persistedSession(req, res, (error) => {
+    if (error) return next(new AppError(503, 'DB_UNAVAILABLE', 'ไม่สามารถเชื่อมต่อฐานข้อมูลได้'));
+    res.locals.session = req.session;
+    return next();
+  });
+});
+app.use('/internal', internalRoutes);
 app.use(csrf);
-app.use(
-  '/login',
-  rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: 10,
-    skipSuccessfulRequests: true,
-    standardHeaders: 'draft-8',
-    legacyHeaders: false,
-  }),
-);
+app.use('/api/resident', residentRoutes);
+app.use('/login', createLoginLimiter());
 app.use(authRoutes);
 app.use(requireAuth);
 app.use(requirePageAccess);

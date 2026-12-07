@@ -3,20 +3,21 @@ import { expect, test } from '@playwright/test';
 test('E2E-01 · room 205 reading, bill, payment, and receipt', async ({ page }) => {
   test.skip(process.env.E2E_DEMO_MUTATION !== '1', 'Enable only on a freshly reset demo database');
   test.setTimeout(120_000);
+  await page.setViewportSize({ width: 390, height: 844 });
 
   const period = new Date().toISOString().slice(0, 7);
   await page.goto('/login');
   await page.getByLabel('ชื่อผู้ใช้').fill(process.env.E2E_ADMIN_USERNAME ?? 'admin');
   await page
-    .getByLabel('รหัสผ่าน')
+    .getByLabel('รหัสผ่าน', { exact: true })
     .fill(process.env.E2E_ADMIN_PASSWORD ?? process.env.SEED_ADMIN_PASSWORD!);
   await page.getByRole('button', { name: 'เข้าสู่ระบบ' }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
 
   await page.goto(`/readings?period=${period}`);
   const readingRow = page.locator('tr[data-room="205"]');
-  await expect(readingRow).toContainText('1250.00');
-  await expect(readingRow).toContainText('5280.00');
+  await expect(readingRow.locator('.water-previous')).toContainText('1,250');
+  await expect(readingRow.locator('.electric-previous')).toContainText('5,280');
   await readingRow.getByLabel('น้ำ ห้อง 205').fill('1260');
   await readingRow.getByLabel('ไฟฟ้า ห้อง 205').fill('5350');
   const technician = readingRow.getByLabel('ชื่อช่างผู้จดมิเตอร์ ห้อง 205');
@@ -46,11 +47,13 @@ test('E2E-01 · room 205 reading, bill, payment, and receipt', async ({ page }) 
   await page.locator('tr[data-room="205"]').getByRole('button', { name: 'รับชำระเงินสด' }).click();
   await expect(page).toHaveURL(/\/receipts\/\d+$/);
   await expect(page.getByText(/REC-\d{6}-\d{6}/)).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'รวม 1790.00 บาท' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'รวม 1,790.00 บาท' })).toBeVisible();
   await expect(page.getByText(/ห้อง 205/)).toBeVisible();
   await expect(page.getByRole('table')).toContainText('ค่าน้ำ');
   await expect(page.getByRole('table')).toContainText('ค่าไฟฟ้า');
   await expect(page.getByRole('table')).toContainText('ค่าส่วนกลาง');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await expect(page.getByRole('link', { name: 'กลับประวัติการรับชำระ' })).toBeVisible();
   await page.evaluate(() => {
     window.print = () => document.body.setAttribute('data-print-invoked', 'true');
   });

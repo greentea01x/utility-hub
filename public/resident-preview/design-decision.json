@@ -9,8 +9,9 @@
   "productionFeatureCommissioned": false,
   "semesterScope": "เน้นระบบภายในสำนักงานที่พัฒนาแล้ว ส่วนผู้พักอาศัยผ่าน LINE เป็นแนวทางพัฒนาต่อไป",
   "brand": {
-    "name": "ศุภาลัย เรสซิเดนซ์",
-    "source": "user_selected_mockup",
+    "name": "Condo one",
+    "source": "user_requested_rename",
+    "updatedDate": "2026-11-17",
     "referenceImage": "docs/mockups/line-chat/05-condo-rich-menu-redesign.png",
     "visualDirection": "emerald_condo_banner_with_six_pastel_emoji_menu_cards"
   },

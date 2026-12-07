@@ -11,7 +11,7 @@ test('E2E · staff meter workflow and financial access restrictions', async ({ p
   );
   await page.goto('/login');
   await page.getByLabel('ชื่อผู้ใช้').fill(process.env.E2E_STAFF_USERNAME ?? 'staff');
-  await page.getByLabel('รหัสผ่าน').fill(process.env.E2E_STAFF_PASSWORD!);
+  await page.getByLabel('รหัสผ่าน', { exact: true }).fill(process.env.E2E_STAFF_PASSWORD!);
   await page.getByRole('button', { name: 'เข้าสู่ระบบ' }).click();
   await expect(page).toHaveURL(/\/readings$/);
   await expect(page.getByRole('link', { name: /ไปหน้าบิลประจำเดือน/ })).toHaveCount(0);

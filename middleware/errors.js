@@ -6,9 +6,10 @@ export function notFound(req, _res, next) {
   next(error);
 }
 
-export function errors(error, req, res, _next) {
+export function errors(error, req, res, next) {
   const status = error.status ?? 500;
   log('error', error.message, { status, path: req.path });
+  if (res.headersSent) return next(error);
   if (req.path.startsWith('/api/')) {
     return res.status(status).json({
       error: {
@@ -23,5 +24,6 @@ export function errors(error, req, res, _next) {
     .status(status)
     .render(`pages/errors/${status === 403 ? '403' : status === 404 ? '404' : '500'}`, {
       title: 'เกิดข้อผิดพลาด',
+      unavailable: status === 503 && error.code === 'DB_UNAVAILABLE',
     });
 }

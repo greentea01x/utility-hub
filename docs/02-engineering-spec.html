@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Engineering Specification &amp; Implementation Plan · Juristic Platform</title>
+<title>Engineering Specification &amp; Implementation Plan · Condo one</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -172,7 +172,7 @@ pre.mermaid{background:transparent;border:0;padding:0;text-align:center;font-fam
 </head>
 <body>
 <header class="doc-header">
-  <div class="crumbs">Juristic Platform · Documentation</div>
+  <div class="crumbs">Condo one · Documentation</div>
   <h1>Engineering Specification &amp; Implementation Plan</h1>
   <div class="meta"><span><b>Owner:</b> Principal Software Engineer</span><span><b>Date:</b> 2026-09-06</span><span><b>Status:</b> Draft v1.0</span><span><b>Version:</b> 1.0</span></div>
 </header>
@@ -182,7 +182,7 @@ pre.mermaid{background:transparent;border:0;padding:0;text-align:center;font-fam
 <section id="intro">
 <h2>Introduction</h2>
 
-<p>This document is the engineering contract for <strong>Juristic Platform</strong> — a server-rendered web application with which the juristic person of one apartment building bills each room for <strong>water</strong>, <strong>electricity</strong> and the <strong>common area fee</strong>, takes the money in cash at the office counter, issues a numbered receipt, and keeps every tenant informed through a <strong>LINE Official Account</strong>. It charges no rent and holds no lease data (PRD §24, D-05).</p>
+<p>This document is the engineering contract for <strong>Condo one</strong> — a server-rendered web application with which the juristic person of one apartment building bills each room for <strong>water</strong>, <strong>electricity</strong> and the <strong>common area fee</strong>, takes the money in cash at the office counter, issues a numbered receipt, and keeps every tenant informed through a <strong>LINE Official Account</strong>. It charges no rent and holds no lease data (PRD §24, D-05).</p>
 
 <p>It is written so that a student who has never seen the project can open it on a Monday morning, build the schema, implement an endpoint, and know from the page alone whether the result is correct. Every rule cites its source: a PRD section, a product decision id (<code>D-01</code>…<code>D-47</code>), or the architecture decision record condensed in <a href="#adr">Architecture Decisions</a>.</p>
 
@@ -249,7 +249,7 @@ pre.mermaid{background:transparent;border:0;padding:0;text-align:center;font-fam
 <section id="adr">
 <h2>Architecture Decisions</h2>
 
-<p>Condensed from <strong>ADR-001 — Juristic Platform: system architecture</strong> (<span class="badge ok">Accepted</span>), which is binding on every section below and on every sibling document. Where the ADR and a proposal disagreed, the ADR won; where the ADR and the product decision log disagree, the decision log wins <em>except</em> at the five points marked <strong>ENG-1</strong>…<strong>ENG-5</strong>, which are mechanism corrections that preserve the decided policy. The full record — including the scoring of the two competing proposals — lives in ADR-001; this section carries what an implementer has to obey.</p>
+<p>Condensed from <strong>ADR-001 — Condo one: system architecture</strong> (<span class="badge ok">Accepted</span>), which is binding on every section below and on every sibling document. Where the ADR and a proposal disagreed, the ADR won; where the ADR and the product decision log disagree, the decision log wins <em>except</em> at the five points marked <strong>ENG-1</strong>…<strong>ENG-5</strong>, which are mechanism corrections that preserve the decided policy. The full record — including the scoring of the two competing proposals — lives in ADR-001; this section carries what an implementer has to obey.</p>
 
 <div class="callout decision"><div class="title">The five ENG corrections, in one place</div>
 <div class="table-wrap">
@@ -501,7 +501,7 @@ flowchart LR
 
 <section id="overview"><h2>1. System Overview &amp; Requirements</h2>
 
-<p><strong>Juristic Platform</strong> is a server-rendered web application that lets the juristic person of a single apartment building charge each room for <strong>water</strong>, <strong>electricity</strong> and the <strong>common area fee</strong>, collect the money in cash at the office counter, issue a numbered receipt, and keep every tenant informed through a <strong>LINE Official Account</strong>. It does not charge rent and it holds no lease data (PRD §24, D-05).</p>
+<p><strong>Condo one</strong> is a server-rendered web application that lets the juristic person of a single apartment building charge each room for <strong>water</strong>, <strong>electricity</strong> and the <strong>common area fee</strong>, collect the money in cash at the office counter, issue a numbered receipt, and keep every tenant informed through a <strong>LINE Official Account</strong>. It does not charge rent and it holds no lease data (PRD §24, D-05).</p>
 
 <p>This section fixes <em>what</em> the system must do and <em>how well</em>, in terms a sibling section can implement, test or draw against without asking a question. Names, stack, table names, enum values and conventions are taken from <strong>ADR-001</strong> and are not restated here where the ADR already binds them; every rule that comes from the product decision log cites its decision id (<code>D-xx</code>).</p>
 
@@ -510,7 +510,7 @@ flowchart LR
 <p>The building runs on a monthly rhythm. Staff walk the meters in the first days of a month, the office generates and approves that month's bills, LINE delivers them, tenants pay cash at the counter, and the Dashboard and reports explain the month afterwards. One calendar month is one <strong>billing period</strong> — a plain <code>YYYY-MM</code> string, with no open/close state machine anywhere in the system (D-11).</p>
 
 <dl class="kv">
-  <dt>Product name</dt><dd>Juristic Platform (English identifier). The running app's header shows the apartment name from Settings; the receipt letterhead carries only the apartment's own identity (D-01).</dd>
+  <dt>Product name</dt><dd>Condo one (English identifier). The running app's header shows the apartment name from Settings; the receipt letterhead carries only the apartment's own identity (D-01).</dd>
   <dt>Scale</dt><dd>One property, one building, 80–300 rooms (D-04). The seeded demo is 80 rooms — 67 Occupied, 13 Vacant (D-44).</dd>
   <dt>Users</dt><dd>Two staffed roles (<code>admin</code>, <code>staff</code>) plus tenants who never log in (D-36).</dd>
   <dt>Money</dt><dd>THB only, <code>DECIMAL</code> only, cash only. <code>1,790.00</code> in tables and on the receipt, <code>1,790 บาท</code> in LINE and sentence text (D-03, D-16, D-24).</dd>
@@ -596,7 +596,7 @@ flowchart TB
   A["Admin, juristic person"]
   S["Staff, technician"]
   T["Tenant, no login"]
-  SYS["Juristic Platform, web application, one Node process"]
+  SYS["Condo one, web application, one Node process"]
   LP["LINE Messaging API, Official Account"]
   CJ["External scheduler, cron-job.org"]
   PRN["Office printer, A5 portrait"]
@@ -1509,7 +1509,7 @@ erDiagram
 
 <p>Runnable as-is against an empty MySQL 8.4 schema; tables are declared in foreign-key order so the file executes top to bottom with no deferred constraints. This is the whole of schema management — there is no migration runner and no <code>schema_migrations</code> table (ADR A-3).</p>
 
-<pre><code>-- db/schema.sql — Juristic Platform, MySQL 8.4 (minimum 8.0.16 for CHECK)
+<pre><code>-- db/schema.sql — Condo one, MySQL 8.4 (minimum 8.0.16 for CHECK)
 -- Rebuild: mysql -u root juristic &lt; db/schema.sql &amp;&amp; mysql -u root juristic &lt; db/seed.sql
 
 SET NAMES utf8mb4;
@@ -2089,7 +2089,7 @@ INSERT INTO settings
   (id, apartment_name, address, tax_id, phone, office_hours,
    due_day, line_test_mode, line_test_user_id)
 VALUES
-  (1, 'ศุภาลัย เรสซิเดนซ์',
+  (1, 'Condo one',
       '99/1 ถนนพหลโยธิน แขวงจตุจักร เขตจตุจักร กรุงเทพมหานคร 10900',
       NULL, '021234567', 'จันทร์-ศุกร์ 09:00-17:00 น.', 5, 1, NULL);
 --     line_test_user_id stays NULL on purpose: with test mode ON that is the
@@ -2302,7 +2302,7 @@ UPDATE counters SET seq = 851 WHERE name = 'receipt';</code></pre>
 <section id="api-spec">
 <h2>3. API Specification</h2>
 
-<p>This section is the complete HTTP contract of Juristic Platform: every route, who may call it, what it accepts, what it returns, and every rule that can reject it. It is written against ADR-001 §6.2 (API style and base path), §6.3 (envelope and error format) and §6.8 (validation in four layers); where a rule comes from the product decision log the decision id is cited inline. Every worked example uses the PRD §28 demo: room 205, 30 sqm, water 1,250 → 1,260 = 10 units × 18 THB = 180, electricity 5,280 → 5,350 = 70 units × 8 THB = 560, common area 30 × 35 = 1,050, total 1,790 THB, due 5 Sep 2026, paid 3 Sep 2026, receipt <code>REC-202609-000852</code>.</p>
+<p>This section is the complete HTTP contract of Condo one: every route, who may call it, what it accepts, what it returns, and every rule that can reject it. It is written against ADR-001 §6.2 (API style and base path), §6.3 (envelope and error format) and §6.8 (validation in four layers); where a rule comes from the product decision log the decision id is cited inline. Every worked example uses the PRD §28 demo: room 205, 30 sqm, water 1,250 → 1,260 = 10 units × 18 THB = 180, electricity 5,280 → 5,350 = 70 units × 8 THB = 560, common area 30 × 35 = 1,050, total 1,790 THB, due 5 Sep 2026, paid 3 Sep 2026, receipt <code>REC-202609-000852</code>.</p>
 
 <div class="callout decision">
   <div class="title">The shape of this API is fixed by the ADR and is not a REST API</div>
@@ -2924,7 +2924,7 @@ sequenceDiagram
 <table>
 <thead><tr><th>#</th><th>Block</th><th>Rendered for the §28 fixture</th><th>Source</th></tr></thead>
 <tbody>
-<tr><td>1</td><td>Letterhead</td><td>ศุภาลัย เรสซิเดนซ์ · address · โทร 021234567 · เลขประจำตัวผู้เสียภาษี omitted when <code>settings.tax_id</code> is NULL</td><td><code>settings</code> (D-01)</td></tr>
+<tr><td>1</td><td>Letterhead</td><td>Condo one · address · โทร 021234567 · เลขประจำตัวผู้เสียภาษี omitted when <code>settings.tax_id</code> is NULL</td><td><code>settings</code> (D-01)</td></tr>
 <tr><td>2</td><td>Title</td><td>ใบเสร็จรับเงิน</td><td>fixed</td></tr>
 <tr><td>3</td><td>เลขที่ <span class="badge neutral">receipt only</span></td><td><code>REC-202609-000852</code></td><td><code>receipts.receipt_no</code></td></tr>
 <tr><td>4</td><td>วันที่ชำระ <span class="badge neutral">receipt only</span></td><td>3 กันยายน 2026</td><td><code>payments.paid_at</code></td></tr>
@@ -4237,7 +4237,7 @@ SELECT
 
 <ol class="steps">
 <li>Create a <b>LINE Business ID</b> for the team (a shared account, not a student's personal ID — the credentials outlive the semester).</li>
-<li>In the <b>LINE Official Account Manager</b>, create the OA. Display name is the apartment name from Settings (demo seed: <code>ศุภาลัย เรสซิเดนซ์</code>) — never the software name (D-01).</li>
+<li>In the <b>LINE Official Account Manager</b>, create the OA. Display name is the apartment name from Settings (demo seed: <code>Condo one</code>) — never the software name (D-01).</li>
 <li>In the <b>LINE Developers Console</b>, create a provider and, under it, <b>one Messaging API channel</b> linked to that OA. One channel, one webhook URL, pointed at the deployed origin for the life of the project — see §5.8.4.</li>
 <li>Copy the <b>Channel secret</b> (Basic settings) and issue a <b>long-lived Channel access token</b> (Messaging API tab). Both go into environment variables and a password-protected team note, never into the repository (D-43).</li>
 <li>Set the webhook URL, enable <b>Use webhook</b>, press <b>Verify</b>, and set the response-mode and reply settings exactly as in the table below.</li>
@@ -4492,7 +4492,7 @@ UPDATE tenants
 <tr><td><code>{due_date_th}</code> / <code>{paid_date_th}</code></td><td><code>bills.due_date</code> / <code>payments.paid_at</code></td><td><code>dateThLong()</code></td><td>5 กันยายน 2026 / 3 กันยายน 2026</td></tr>
 <tr><td><code>{days_overdue}</code></td><td><code>DATEDIFF(CURDATE(), due_date)</code></td><td>integer</td><td>1</td></tr>
 <tr><td><code>{receipt_no}</code></td><td><code>receipts.receipt_no</code></td><td>—</td><td>REC-202609-000852</td></tr>
-<tr><td><code>{office_hours}</code> / <code>{apartment_name}</code></td><td><code>settings</code></td><td>—</td><td>จันทร์-ศุกร์ 09:00-17:00 น. / ศุภาลัย เรสซิเดนซ์</td></tr>
+<tr><td><code>{office_hours}</code> / <code>{apartment_name}</code></td><td><code>settings</code></td><td>—</td><td>จันทร์-ศุกร์ 09:00-17:00 น. / Condo one</td></tr>
 <tr><td><code>{previous_period_th}</code></td><td><code>bill_items.previous_period</code>, gap-covering bills only (D-14)</td><td><code>periodTh()</code></td><td>—</td></tr>
 <tr><td><code>{title}</code> / <code>{body}</code></td><td><code>announcements</code>, ≤ 60 / ≤ 400 chars (D-35)</td><td>—</td><td>—</td></tr>
 </tbody>
@@ -4586,7 +4586,7 @@ UPDATE tenants
 วันที่ 20 กันยายน 2026 เวลา 10:00–12:00 น. จะมีการปิดน้ำเพื่อดำเนินการซ่อมบำรุง
 ขออภัยในความไม่สะดวก
 
-— นิติบุคคล ศุภาลัย เรสซิเดนซ์</code></pre>
+— นิติบุคคล Condo one</code></pre>
 
 <p><b>(7) LINK_OK / LINK_FAIL / AUTO_REPLY</b> — trigger: inbound message event, sent with the Reply API.</p>
 <pre><code>LINK_OK      ✅ ผูกบัญชีสำเร็จ
@@ -5216,7 +5216,7 @@ app.use(helmet({
 <h4>6.1.2 Frontend surface — server-rendered, same repo</h4>
 
 <pre class="tree">views/
-├─ layout.ejs                   <span class="c"># shell: apartment name + "Juristic Platform" 11px, nav from the role matrix</span>
+├─ layout.ejs                   <span class="c"># shell: apartment name + "Condo one" 11px, nav from the role matrix</span>
 ├─ partials/
 │  ├─ nav.ejs                   <span class="c"># generated from the D-36 matrix — no link exists for a forbidden page</span>
 │  ├─ flash.ejs                 <span class="c"># one-line Thai success/error strip after a POST-Redirect-GET</span>
@@ -5737,7 +5737,7 @@ flowchart TB
 <div class="diagram">
 <pre class="mermaid">
 gantt
-  title Juristic Platform, 14 weeks, 4 students
+  title Condo one, 14 weeks, 4 students
   dateFormat YYYY-MM-DD
   axisFormat %d %b
   section Foundation

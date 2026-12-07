@@ -1,6 +1,8 @@
-# Utility Hub
+# Condo one
 
 ระบบเว็บสำหรับจัดการค่าน้ำ ค่าไฟฟ้า และค่าส่วนกลางของอพาร์ตเมนต์ ตั้งแต่จดมิเตอร์ คำนวณบิล รับชำระเงินสด ไปจนถึงออกใบเสร็จ
+
+ใช้ชื่อ **Condo one** ตามตัวสะกดนี้ตลอดเว็บไซต์และการนำเสนอ รวมถึงชื่อคอนโดตัวอย่าง หน้าจอ Excel ใบจดมิเตอร์ ใบแจ้งค่าน้ำ–ค่าไฟ และเอกสารค่าส่วนกลาง ชื่อโฟลเดอร์และแพ็กเกจภายในยังคงเดิม
 
 ## ความสามารถหลัก
 
@@ -12,6 +14,8 @@
 - บันทึกประกาศและแยกสิทธิ์การใช้งานระหว่างผู้ดูแลระบบกับเจ้าหน้าที่
 
 การส่งข้อความผ่าน LINE Official Account ยังอยู่ระหว่างพัฒนา
+
+บริการลูกบ้านผ่าน LINE LIFF อยู่ที่ `/resident/` แยกจากต้นแบบ: ยืนยันบัญชีกับ LINE ฝั่งเซิร์ฟเวอร์แล้วแสดงเฉพาะห้องและบิลที่ระบุเจ้าของตรงกัน ต้องตั้งค่า OA, LINE Login/LIFF และเว็บ HTTPS ก่อนเปิดใช้งาน ดู [ขั้นตอนเชื่อม LINE](docs/LINE-SETUP.md) และตรวจรายการตั้งค่าด้วย `node --env-file-if-exists=.env scripts/line-setup.js` บิลเก่าที่ไม่มีเจ้าของยังเปิดได้เฉพาะสำนักงานจนกว่าจะตรวจสอบและกำหนดเจ้าของอย่างถูกต้อง
 
 ## เทคโนโลยี
 
@@ -60,3 +64,58 @@ npm run test:e2e:isolated
 ## ต้นแบบสำหรับผู้พักอาศัย
 
 เปิด `/resident-preview/` เพื่อดูต้นแบบเมนูบิล ประวัติชำระเงิน ใบเสร็จ ข้อมูลห้อง ประกาศ และติดต่อสำนักงาน โดยใช้ข้อมูลสมมุติและยังไม่เชื่อมต่อฐานข้อมูลหรือ LINE
+
+
+## Mobile operator interface — 2026-11-17
+
+All existing operator screens adapt to phone widths with the shared Condo one sage/plum/rose/peach palette.
+Login includes a password reveal control; the mobile shell has four bottom items and an accessible
+menu drawer with all routes permitted for the signed-in role. Meter cards retain required manual
+technician names, recorded names/timestamps and live unit calculations. Financial/master-data tables
+become labelled cards, and receipt details remain printable. Dashboard totals use the existing data;
+mobile charts can scroll and expose the exact monthly figures in expandable lists. This is a
+responsive web interface, not a separate native app; existing unfinished backend features retain
+their previous status.
+
+Open `/mobile-preview/` on the running local server to review the app at 320, 390 or 430px and switch
+between screens. It uses the real app and account session: saving in the preview saves normally.
+The standalone screenshots in `output/mobile-ui-2026-11-17/` instead use an isolated test schema.
+Local development/test CSP retains HTTP through same-origin iframe redirects; production keeps
+HTTPS upgrading enabled. Other CSP directives, authentication and role restrictions remain active.
+
+The isolated browser suite now contains 16 scenarios, including read-only mobile coverage at
+320/390px and the complete room 205 workflow at 390px. Run `npm run test:e2e:isolated` as documented
+above. The current run passed all 16 scenarios and verified public data checksums were unchanged.
+
+
+## Condo one palette and interface — 2026-11-17
+
+The operator app and mobile preview now use the supplied palette: sage `#7E9680`, plum `#79616F`,
+rose `#AE6378`, coral `#D87F81`, and peach `#EAB595`. Shared finishing styles live in
+`public/css/brand-ui.css`; pastel accents use dark text, and primary buttons use accessible plum.
+Original architectural Condo one logo: `public/images/condo-one-logo.svg` with matching favicon.
+Photo sources and illustrative use remain documented in `public/images/PHOTO-CREDIT.md`.
+
+Desktop and mobile share the same brand, clear primary/secondary actions, consistent line icons,
+readable status labels, and highlighted billing totals. Login retains the supplied building photo;
+the logo also appears in navigation and receipts. Authentication, permissions, calculation and
+transaction behavior are unchanged.
+
+
+## ชุดข้อมูลห้อง Condo one
+
+ฐานข้อมูลใช้งานปรับเป็น89ห้อง: `26/01–26/50` ขนาด35ตร.ม., `26/51–26/75` ขนาด50ตร.ม.
+และ `26/76–26/89` ขนาด70ตร.ม. ค่าส่วนกลาง60บาท/ตร.ม. และค่าไฟ7บาท/หน่วย
+เริ่มงวดพฤศจิกายน2026; ค่าน้ำคง18บาท/หน่วย รหัสห้องและประวัติเดิมยังอยู่ครบ
+
+สคริปต์ตั้งค่าชุดนี้แยกจาก seedเก่าที่ใช้เป็น fixture ทดสอบ:
+
+```bash
+node --env-file=.env db/configure-condo-one.js          # ตรวจแผนอย่างเดียว
+node --env-file=.env db/configure-condo-one.js --apply  # สำรองและบันทึกแบบ transaction
+```
+
+สคริปต์เพิ่ม9ห้องใหม่เป็นห้องว่างในชั้น5ตามโครงสร้างเดิม และเปลี่ยนชื่อเฉพาะป้ายผู้พักอาศัย
+สมมุติที่มีเลขห้องเก่า ไม่เปลี่ยนชื่อจริง การเรียกซ้ำไม่เพิ่มข้อมูลซ้ำ ข้อมูลสำรองเก็บใน
+`db/backups/` ซึ่งไม่รวมในGit ส่วนตารางจับคู่เลขห้องอยู่ที่
+`output/condo-one-data-2026-11-17/room-mapping.csv`

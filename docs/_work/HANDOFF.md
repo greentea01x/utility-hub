@@ -1,6 +1,116 @@
 # Current handoff — Juristic Platform
 
-Updated: 2026-10-17 (Asia/Bangkok)
+Updated: 2026-11-17 (Asia/Bangkok)
+
+## Live Condo one room layout and rates — requested 2026-11-17
+
+Applied the user-authorized database change. User delegated the size distribution choice:
+- 26/01–26/50: 50 rooms ×35sqm.
+- 26/51–26/75: 25 rooms ×50sqm.
+- 26/76–26/89: 14 rooms ×70sqm.
+
+Renumbered the original80 rooms in floor/number order while retaining their IDs, floors, occupancy,
+meter baselines and linked records. Added9 vacant rooms on the existing topfloor5 with zero initial
+baselines, without creating tenants. This floor allocation is provisional because user specified
+room numbers and sizes only; it was disclosed before applying. Occupied67/vacant22, total89.
+Only generated tenant labels exactly matching `ผู้พักอาศัยห้อง <oldnumber>` followed the renumber;
+personal names and tenant relationships are preserved. Old205 is now26/21 (ID21), area35sqm.
+
+Added electric7/unit and common60/sqm rates effective2026-11-01; water18/unit and older rate
+versions remain. Live DB had no bills/payments/receipts, and the existing2 meter readings were
+preserved byte-for-byte.91 audit entries record80room edits,9newrooms and2newrates.
+
+Implementation: `db/condo-one-data.js` and `db/configure-condo-one.js`. CLI defaults to read-only
+inspection; `--apply` backs up then changes data atomically and verifies protected history. It is
+idempotent and refuses ambiguous layouts/rate conflicts. Backup is private and Git-ignored at
+`db/backups/condo-one-before-2026-11-17T17-01-37.676Z.json` (mode0600; directory0700).
+The seed remains the historical automated-test fixture; apply the configuration explicitly when
+provisioning this condo. Do not use db:reset on the live database.
+
+Validation:3 isolated integration tests passed: exact mapping/distribution and preservedhistory,
+a newNovember35sqm/10water/70electric bill totals2770, repeat application has no effect, and
+insertfailure rolls back all changes. Fresh live connection verified counts/rates/history. Login
+and5 read-only app pages confirmed new numbers, names and rates; no live financial records were
+created. Mapping CSV and verification summary: `output/condo-one-data-2026-11-17/`.
+Visible operator search/example labels now use the26/xx format. Separate historical resident
+prototype, document exports and test fixtures have not been rewritten.
+
+## Condo one palette and UI refinement — 2026-11-17
+
+User supplied the sage/plum/rose/coral/peach palette and requested more polished UX/UI, distinctive
+buttons, and condo branding. This supersedes the prior request to preserve blue desktop colors.
+Operator app pages, mobile shell, login, receipts, and `/mobile-preview/` now use the new palette.
+`public/css/brand-ui.css` contains final shared visual styles after the responsive stylesheets.
+The original architectural C/1 logo is at `public/images/condo-one-logo.svg`, with matching favicon.
+Login uses the pre-existing user-supplied panorama; illustrations are labeled and prior photo
+credits preserved. The three existing SVG illustrations were recolored without changing geometry.
+The separate resident prototype and documentation mockups were outside this operator UI change.
+
+Buttons now have primary/secondary/outline hierarchy, focus/hover/disabled states and line icons.
+The desktop dashboard leads with billed/paid/outstanding totals; all values still use the same
+backend data. Login includes the password reveal on desktop as well as mobile. Sidebar and mobile
+menu retain role filtering, focus handling and no-JavaScript fallback. No backend, auth, financial
+calculation or live records were changed by this task. Pre-existing working-tree edits retained.
+
+Validation: all 16 isolated browser scenarios passed, including the full mobile bill/payment/receipt
+flow and audit assertions. Independent viewport QA covered 56 page/size combinations at
+320/390/760/1440px without overflow, missing assets or JavaScript errors. Two small-text contrast
+findings were corrected; 9 targeted renders (including receipt print media) passed with zero
+contrast warnings. Preview login and size switching also passed. Screenshots and QA reports are
+saved in `output/condo-one-theme-2026-11-17/`. Local app remains available at port 3000.
+
+## Complete mobile operator UI — 2026-11-17
+
+User requested all mobile screens from login through technician information and totals, retaining
+as much of the desktop blue palette as possible. Added scoped `mobile-shell.css`, `mobile-pages.css`
+and `mobile-workspace.css`; existing desktop layout/colors and backend functionality remain.
+All existing admin/staff screens have mobile navigation, readable cards/forms and role-aware menus.
+Technician entry stays manual and required per save; recorded water/electric names and dates remain
+visible. Dashboard prioritizes billing totals on mobile and offers exact monthly usage lists.
+Receipts show formatted amounts, payment date, and a history link; print styles remain unaffected.
+Mobile navigation uses inert/focus handling and a no-JavaScript fallback. Initial `pageshow` no longer
+closes a menu opened while the page finishes loading; only restored bfcache pages reset the drawer.
+
+`/mobile-preview/` embeds the real app at selectable 320/390/430px; it requires normal login and its
+save actions affect actual application records. Development/test CSP no longer upgrades local HTTP
+iframe redirects to HTTPS; production keeps the original upgrade directive and other protections.
+Screenshots in `output/mobile-ui-2026-11-17/` use disposable test data, not public records.
+
+Verification: 16/16 isolated Chrome scenarios passed, including 320/390px routes, permissions,
+technician validation, dashboard/desktop parity, and the full mobile meter→bill→payment→receipt
+workflow. Audit assertions/public-data checksum guards passed. Unit tests passed 5/5 under bundled
+Node 24. Visual review captured 17 screens with zero page JS errors; secondary-page synthetic
+fixtures covered 68 renders at 320/390/760/1280 without horizontal overflow. Device Safari/hardware
+was not tested. Changes remain uncommitted. Prior availability-recovery edits were preserved.
+
+The pre-existing local server was restarted with bundled Node 24 to apply the CSP change. The app
+is served at http://127.0.0.1:3000; the current retained exec session is 14237.
+
+## Database resume and availability recovery — 2026-11-13
+
+The local server had stopped. On restart, the configured Supabase shared pooler rejected the
+connection with `Tenant or user not found`; the project endpoint initially failed DNS. The user
+confirmed the project had been paused and resumed it. Its HTTPS endpoint recovered first, then
+the configured database pooler recovered after a short wait. The Host/User request was cancelled;
+no connection settings or passwords needed changing. No meter/billing data was modified.
+
+The outage exposed a crash: express-session reported an asynchronous save error after the login
+response began, and error middleware attempted a second render. The handler now forwards errors
+after headers are sent, idle pool errors are logged safely, and login persists its CSRF session
+before rendering. Presentation locals and both health routes are available before session loading;
+session-store errors become a safe 503 page with a retry link. Authentication and CSRF protections
+remain enabled. The server now survives repeated failed requests and returns a truthful 503
+during an outage. After database health recovered, login still failed because connect-pg-simple
+caches its session-table initialization promise, including rejection. Restarting the server cleared
+that cache. **Current status: `/healthz` and `/login` both return 200**, and the in-app browser shows
+the working login form. The configured database connection was retained.
+
+Four focused availability regression tests passed under Node 24, using a fake session store and
+mocked database queries only. They cover late-response errors, login failure/recovery and CSRF,
+stale-cookie session lookup failure, and health checks independent of sessions. Scoped lint,
+formatting and diff checks passed. The live database suite was not run during the outage.
+The detached server is PID 66547, with logs at `/private/tmp/juristic-platform-local.log`.
+Screenshot: `docs/_work/availability-recovery-2026-11-13/login.jpg`.
 
 ## Current login panorama — 2026-10-17
 
@@ -437,3 +547,59 @@ For a local server: `cd docs && python3 -m http.server 8765` then http://127.0.0
 - In a browser console: `document.querySelectorAll('pre.mermaid svg').length === document.querySelectorAll('pre.mermaid').length`
 - Demo numbers consistent everywhere: room 205, 30 sqm, water 10 u × 18 = 180, elec 70 u × 8 = 560,
   common 30 × 35 = 1,050, total 1,790 THB, due 5 Sep 2026, paid 3 Sep 2026, receipt REC-202609-000852
+
+## Resident LINE menu design refresh — 2026-11-18
+
+Redesigned the local `/resident-preview/` prototype around the Condo one sage/plum/rose/peach palette and original C/1 logo. `showcase.html` presents all6 destinations in a clickable mobile frame; internal navigation preserves `embed=1`. Bills, payment history, receipts/print, room info, announcements/read state and office contact remain browser-local. Demo data now uses26/01,35sqm,rates18/7/60 per month and November2770total; historical demo receipts total8170. No actual DB, LINE, authentication or payment processing changed.
+
+## LINE resident integration preparation — 2026-11-18
+
+User asked to connect the six menus to LINE, then confirmed no OA exists and requested account creation. Official `manager.line.biz` signup/login opened in IAB; waiting for the user to scan the LINE QR and authenticate. No OA has been created, no terms accepted, no LINE token obtained, no site deployed, no rich menu activated, and no external messages sent yet.
+
+Added `/resident/` with real LIFF login and six responsive views, `/api/resident/config`, token-verifying session creation and scoped data. Secrets stay server-side, ID token goes only to official verification endpoint, sessions rotate and expire, and current active tenant/room status is checked on each data load. `/resident-preview/` remains a separate demo. Missing configuration explicitly shows unavailable, with no demo fallback. Office phone is user-provided 081-234-5678.
+
+Added migration006 `bills.tenant_id` and explicit owner filtering; new generated bills capture the current eligible tenant and existing drafts preserve ownership. Applied only migration006 to configured application DB after tests, verified existing bill fields unchanged; no backfill or tenant-link reset. Legacy bills with NULL owner stay hidden from resident API until verified assignment. Seeded synthetic LINE IDs also remain untouched and must not be silently replaced. Floor-targeted announcements remain hidden because current schema lacks target-floor data.
+
+Hardened signed webhook and single-use codes. Added setup/preflight script and Thai guide at `docs/LINE-SETUP.md`. Still missing PUBLIC_BASE_URL, LIFF_ID, LINE_LOGIN_CHANNEL_ID, LINE_CHANNEL_SECRET and optional Messaging API access token. No broadcasting/push sending implemented. Configured presence is not proof of actual LINE connection.
+
+Verification: 10 focused auth/webhook unit tests; 4 resident PostgreSQL/HTTP ownership tests; 11 focused existing/new billing/linking/audit PostgreSQL tests passed in isolated schemas, leaving public data unchanged. JS syntax and targeted ESLint passed. Frontend VM smoke covered disabled setup, LIFF redirects, nested errors, empty views, null numbers and escaping. Real mobile LINE end-to-end verification remains dependent on OA, LIFF and public HTTPS setup.
+
+Contact displays office name and phone081-234-5678 supplied by the user in this turn, with tel:0812345678. No call was placed. A staff role labels the contact because no personal name was provided; location/hours remain pending. Prototype consent/data labels stay visible; receipts explicitly remain examples. Old working-tree changes retained.
+
+## LINE account rename and developer registration — 2026-11-18
+
+User authenticated successfully into LINE OA Manager. The accessible existing OA was สุขธารา, basic ID `@477czyia`, administrator role, free plan. At the user's explicit request, changed and published only the account name to `Condo one`; LINE confirmed the new name and a 7-day name-change lock. No new OA was created. Existing unrelated unpublished profile content was not published.
+
+User explicitly approved enabling Messaging API. Clicking Enable opened the first-time LINE Developers registration dialog, requiring developer name, email and acceptance of the LINE Developers Agreement. Entered only the requested brand name `Condo one`. Email remains empty and Agree has not been clicked; awaiting the user's email entry and agreement confirmation in IAB tab8. Messaging API remains disabled, no channel credentials obtained, no deployment/rich menu activation/messages. Profile tab10 shows the saved new name. Root owns browser interactions; setup agent completed a read-only prerequisite/asset audit.
+
+### Subsequent LINE setup progress — 2026-11-18
+
+The user completed developer registration after reopening the form (earlier reports of completion had left the email blank). Created provider `Condo one`, ID `2005823419`. The user explicitly confirmed acceptance of the Messaging API Terms and continuation. Provider privacy/terms URLs were optional and left blank; root confirmed the final account/provider pairing. Messaging API is now **Enabled** for OA `@477czyia`, channel ID `2012681498`. The channel secret was read from the official page and stored in the Git-ignored local `.env` with mode0600, without printing its value. Preflight confirms secret configured. No access token issued, no webhook URL saved, no messages sent.
+
+Prepared an unsaved LINE Login creation form in IAB tab13 under the same provider: channel name `Condo one`, Thai resident-services description, service region and owner country Thailand, Web app, developer email already prefilled by LINE. No new channel has been created or agreement checkbox selected. Asked the user to approve creating LINE Login and accepting the agreement/privacy notice. Also asked whether to prepare Render hosting or use an existing public URL. Existing project docs name Render as the intended host but contain placeholder URLs and stale MySQL details; current runtime is Node24/Express/Postgres and no deployment manifest or real public URL was found. Do not follow old MySQL/reset instructions.
+
+Current IAB: tab12 is the enabled Messaging API page (contains a secret; sanitize AX/screenshot output), tab13 is the prepared LINE Login form, tab10/11 are profile pages. Tab8 was removed after an interrupted turn. Remaining PUBLIC_BASE_URL, LIFF_ID and LINE_LOGIN_CHANNEL_ID are missing. Real mobile verification and rich-menu activation are still pending. Proof images: `/private/tmp/condo-one-messaging-api-enabled.png` (cropped before secret) and `/private/tmp/condo-one-line-login-prepared.png`.
+
+### LINE Login created and Render preparation — 2026-11-18
+
+The user explicitly approved creating LINE Login under provider Condo one, accepting the Developers Agreement/privacy notice with the registered email, and requested preparation for Render. Created LINE Login channel `2012682310` under provider `2005823419`, Web app, Thailand. It remains **Developing**. Linked OA `@477czyia/Condo one`; the saved selector confirms the association. Stored only the public login channel ID in local Git-ignored `.env`; no login channel secret is needed by the current server ID-token verifier. Proof: `/private/tmp/condo-one-line-login-created.png`.
+
+Added `render.yaml` and Thai `docs/RENDER-DEPLOY.md` for a Node24 free test web service, automatic deployment off, health check `/healthz`, existing Postgres database, server-side environment secrets. No service/database was created, no secrets uploaded, and no repository push occurred. Free Render is for testing, with idle sleep/cold starts; the public HTTPS URL is still unknown. IAB tab14 is `https://dashboard.render.com/login-next`; an asynchronous request asks the user to log into Render. Tab13 is now the created LINE Login channel (not an unsaved form), tab12 is still the secret-bearing Messaging API page. Preserve these tabs for the next turn.
+
+Fixed the login limiter so failed HTTP200 login responses count and successful HTTP302 responses do not. Operator authorization now rechecks the active database user and current role on each protected request, removes disabled/deleted users from sessions, and fails closed on database outage. Twelve focused login/authorization/availability tests and targeted ESLint passed; no application database writes or schema changes were required. Resident sessions remain separately scoped.
+
+Pending: public deployment, `PUBLIC_BASE_URL`, LIFF creation and `LIFF_ID`, webhook configuration/verification, resident-account linking and real mobile end-to-end verification, then rich-menu activation. Login channel publication is also pending. No Messaging API access token issued and no outbound LINE messages sent. Existing synthetic tenant LINE IDs and legacy NULL bill owners remain unchanged. Do not claim the menu is connected until these steps are verified.
+
+Prepared a separate source-only upload candidate at `output/render-deploy-20261118/source` and `output/render-deploy-20261118/Condo-one-Render-source.tar.gz` (121 files, about 1.68 MB compressed). Includes the current auth fixes, safe `.env.example`, Render/LINE guides and setup script. Import/include/static-reference checks and archive hash verification passed; manifest and verification report sit beside the archive. No actual credentials, `.git`, node_modules, demo pages, database dumps or presentation outputs included. No Git mutations/push performed. Do not deploy by pushing the existing dirty working tree or assuming a normal branch omits tracked output artifacts; use the prepared source snapshot in a separate deployment branch/repository when authorized.
+
+### Render live and LIFF registered — 2026-11-18 (ongoing)
+
+User logged into Render (Winothai's workspace), then explicitly approved publishing the reviewed 121-file snapshot to PUBLIC `greentea01x/utility-hub`, branch `codex/condo-one-render`, creating a Free ($0/month) Singapore Render service, transferring local DATABASE_URL and LINE_CHANNEL_SECRET to server-side Render Environment, and generating SESSION_SECRET. The isolated publication repo is `output/render-deploy-20261118/publication-repo`; initial root commit `f1e56c14a69944553b52915d1a6f438aaddbc482` was pushed non-force and verified. Main remained `fe641a12452151a04f6dfad224b75c1170276a10`. No PR created. GitHub connector is read-only on this public repo; local gh/SSH account greentea01x has push permission.
+
+Created service `srv-dbung55g1s2s73cdaesg`, Free, Singapore, Node24, npm ci/npm start, /healthz, Auto-Deploy Off. First deploy `dep-dbung65g1s2s73cdagvg` became Live; actual origin **https://condo-one.onrender.com**. Read-only HTTPS smoke passed health/login/resident/static/CSP/cookie flags; resident config was correctly disabled before LIFF values. No staff login or data writes. Render proof `/private/tmp/condo-one-render-live.png`.
+
+Created LIFF `Condo one Resident`, ID **2012682310-QWFAHNid**, Full, scope openid only, add-friend option Off, endpoint https://condo-one.onrender.com/resident/. LINE Login still Developing. LIFF URL https://liff.line.me/2012682310-QWFAHNid . Proof `/private/tmp/condo-one-liff-created.png`. Added PUBLIC_BASE_URL and LIFF_ID to local .env (0600), local preflight now passes required configuration. These two values were also submitted using Save only in Render; require final saved-state confirmation and next deploy before runtime activation. Messaging API webhook URL was saved in OA Manager as https://condo-one.onrender.com/line/webhook; still need Verify and Use webhook in Developers Console.
+
+Deployment build audit exposed four production dependency warnings. Architecture agent minimally updated only root package-lock.json: body-parser2.4.0, ip-address10.7.6, qs6.17.1, zod4.6.7. Production audit now0; 26 focused tests including compressed-parser crash regression passed without DB changes. Root reviewed diff and instructed setup agent to sync only lockfile into isolated publication repo, commit/push non-force, update snapshot metadata. Await its new SHA then redeploy with saved LIFF env. Do not claim patched version is live yet.
+
+Browser: IAB tab16 (`renderFreshTab`) is actual service Environment page; tab15 (`renderAccountTab`) preserves an obsolete unsaved creation form and must never be submitted (would duplicate service). Tab14 is old login. Tab13 (`lineDevTab`) navigating from provider to Messaging channel2012681498; tab12 (`lineSetupTab`) OA Messaging API with saved webhook and visible channel secret. Sanitize AX and avoid secret-bearing screenshots. Auto-review initially rejected Add from .env (possible unauthorized secret upload) and later reload of unsaved form. Used safe individual fields after explicit approval and a new tab preserving old form; both blockers resolved, no circumvented actions. No access token or outbound messages, no tenant-link reset/bill-owner backfill. Still need webhook verification/enablement, patched redeploy, live resident auth checks, menu configuration and user-assisted real LINE linking/test.

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#F7F5F2">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="description" content="ลองดูบริการลูกบ้าน Condo one ทั้ง 6 เมนูจาก LINE">
+    <title>บริการลูกบ้านผ่าน LINE · Condo one</title>
+    <link rel="icon" href="../images/condo-one-logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="showcase.css">
+    <script src="showcase.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#preview-panel">ข้ามไปยังหน้าจอตัวอย่าง</a>
+    <header class="showcase-header">
+      <a class="showcase-brand" href="showcase.html" aria-label="Condo one หน้ารวมบริการลูกบ้าน">
+        <img src="../images/condo-one-logo.svg" width="48" height="48" alt="">
+        <span>Condo <strong>one</strong><small>พื้นที่เล็ก ๆ เพื่อการอยู่ที่ดีขึ้น</small></span>
+      </a>
+      <span class="preview-badge"><span aria-hidden="true"></span>ตัวอย่างบริการลูกบ้าน</span>
+    </header>
+
+    <main class="showcase-layout">
+      <section class="explore" aria-labelledby="showcase-title">
+        <div class="intro">
+          <p class="eyebrow">CONDO ONE · RESIDENT SERVICES</p>
+          <h1 id="showcase-title">เรื่องในคอนโด<br>ดูแลได้จาก <span>LINE</span></h1>
+          <p class="intro-copy">ดูบิล เช็กข้อมูล และติดต่องานนิติฯ ได้ในที่เดียว<br class="desktop-break">เลือกเมนูเพื่อดูหน้าจอที่ลูกบ้านจะพบ</p>
+        </div>
+
+        <div class="menu-heading"><h2>6 เมนูสำหรับทุกวัน</h2><span>เลือกดูได้เลย <span aria-hidden="true">↘</span></span></div>
+        <div class="service-menu" role="tablist" aria-label="เลือกหน้าบริการลูกบ้าน">
+          <button class="service-tab is-active" id="tab-bills" type="button" role="tab" aria-selected="true" aria-controls="preview-panel" data-screen="bills" tabindex="0">
+            <span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21V3Z"/><path d="M10 7h4m-4 4h4m-4 4h2"/></svg></span>
+            <span class="service-label">บิลประจำเดือน<small>ยอดที่ต้องชำระรอบนี้</small></span><span class="service-number" aria-hidden="true">01</span>
+          </button>
+          <button class="service-tab" id="tab-history" type="button" role="tab" aria-selected="false" aria-controls="preview-panel" data-screen="history" tabindex="-1">
+            <span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 .5 6M4 5v5h5"/><path d="M12 7v5l3 2"/></svg></span>
+            <span class="service-label">ประวัติการชำระ<small>ตรวจสอบรายการย้อนหลัง</small></span><span class="service-number" aria-hidden="true">02</span>
+          </button>
+          <button class="service-tab" id="tab-receipts" type="button" role="tab" aria-selected="false" aria-controls="preview-panel" data-screen="receipts" tabindex="-1">
+            <span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 3H5v18h14V7l-4-4Z"/><path d="M14 3v5h5m-10 6 2 2 4-4"/></svg></span>
+            <span class="service-label">ใบเสร็จรับเงิน<small>เก็บหลักฐานไว้พร้อมใช้</small></span><span class="service-number" aria-hidden="true">03</span>
+          </button>
+          <button class="service-tab" id="tab-room" type="button" role="tab" aria-selected="false" aria-controls="preview-panel" data-screen="room" tabindex="-1">
+            <span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h14V9M10 21v-7h4v7"/><path d="M10 9h4"/></svg></span>
+            <span class="service-label">ข้อมูลห้องพัก<small>ข้อมูลห้องที่ผูกบัญชีไว้</small></span><span class="service-number" aria-hidden="true">04</span>
+          </button>
+          <button class="service-tab" id="tab-announcements" type="button" role="tab" aria-selected="false" aria-controls="preview-panel" data-screen="announcements" tabindex="-1">
+            <span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9h5l10-5v16L9 15H4V9Zm5 0v6m-3 0 2 6h4l-2-5"/><path d="M22 9v6"/></svg></span>
+            <span class="service-label">ข่าวสารและประกาศ<small>เรื่องสำคัญจากสำนักงาน</small></span><span class="service-number" aria-hidden="true">05</span>
+          </button>
+          <button class="service-tab" id="tab-contact" type="button" role="tab" aria-selected="false" aria-controls="preview-panel" data-screen="contact" tabindex="-1">
+            <span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 17 3 21l5-2h9a4 4 0 0 0 4-4V7a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v6a4 4 0 0 0 2 4Z"/><path d="M7 8h10M7 12h7"/></svg></span>
+            <span class="service-label">ติดต่อสำนักงาน<small>สอบถามและฝากเรื่อง</small></span><span class="service-number" aria-hidden="true">06</span>
+          </button>
+        </div>
+
+        <div class="selected-story" aria-live="polite" aria-atomic="true">
+          <span class="story-label">เมื่อกดเมนูนี้</span>
+          <p id="screen-description">พบรายการค่าน้ำ ค่าไฟ และค่าส่วนกลาง พร้อมยอดรวม วันครบกำหนด และวิธีชำระเงินที่สำนักงาน</p>
+        </div>
+        <p class="demo-note"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.25"/><path d="M10 9v5m0-8v.1"/></svg>หน้าจอตัวอย่าง ใช้ข้อมูลจำลองสำหรับทดลองใช้งาน</p>
+      </section>
+
+      <section class="preview-stage" id="preview-panel" role="tabpanel" aria-labelledby="tab-bills" tabindex="0">
+        <div class="preview-topline"><span id="screen-count">01 / 06</span><span id="screen-name">บิลประจำเดือน</span><span class="live-dot" aria-hidden="true"></span></div>
+        <div class="phone-frame">
+          <div class="phone-cap" aria-hidden="true"><span></span></div>
+          <iframe id="resident-frame" src="bills.html?embed=1" title="ตัวอย่างหน้าบิลประจำเดือน" width="390" height="748"></iframe>
+          <div class="phone-base" aria-hidden="true"><span></span></div>
+        </div>
+        <a class="open-page" id="open-page" href="bills.html" target="_blank" rel="noopener">เปิดหน้าบิลประจำเดือนเต็มจอ<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11 3h6v6m0-6-9 9M8 4H4v12h12v-4"/></svg><span class="sr-only"> (เปิดแท็บใหม่)</span></a>
+      </section>
+    </main>
+    <footer class="showcase-footer"><span>Condo one</span><span>ทุกเรื่องของบ้าน ใกล้คุณอีกนิด</span></footer>
+    <noscript><p class="noscript-note">เปิด JavaScript เพื่อสลับตัวอย่าง หรือเปิด <a href="index.html">หน้ารวมบริการลูกบ้าน</a></p></noscript>
+  </body>
+</html>
