@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { confirmPayment } from '../services/payment.js';
+import { notifyPaymentConfirmed } from '../services/line-notify.js';
 import pool from '../db/pool.js';
 import { requireRole } from '../middleware/auth.js';
 
@@ -26,7 +27,10 @@ router.get('/receipts/:id', async (req, res, next) => {
 });
 router.post('/api/bills/:id/confirm-payment', async (req, res, next) => {
   try {
-    return res.json({ data: await confirmPayment(Number(req.params.id), req.session.user.id) });
+    const billId = Number(req.params.id);
+    const payment = await confirmPayment(billId, req.session.user.id);
+    const line = await notifyPaymentConfirmed(billId);
+    return res.json({ data: { ...payment, line } });
   } catch (error) {
     return next(error);
   }
@@ -35,6 +39,7 @@ router.post('/bills/:id/pay', async (req, res, next) => {
   try {
     const billId = Number(req.params.id);
     const payment = await confirmPayment(billId, req.session.user.id);
+    await notifyPaymentConfirmed(billId);
     return res.redirect(`/receipts/${payment.receipt_id}`);
   } catch (error) {
     return next(error);

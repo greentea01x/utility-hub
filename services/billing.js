@@ -103,7 +103,7 @@ export async function generateDrafts(period, userId) {
 
 export async function approveBills(billIds, userId) {
   return withTx(async (connection) => {
-    const result = { approved: 0, already_approved: 0, not_found: 0 };
+    const result = { approved: 0, already_approved: 0, not_found: 0, approved_ids: [] };
     for (const billId of billIds) {
       const columns =
         'id, room_id, tenant_id, period, status, due_date, total, approved_at, approved_by';
@@ -133,6 +133,7 @@ export async function approveBills(billIds, userId) {
         after,
       });
       result.approved += 1;
+      result.approved_ids.push(bill.id);
     }
     return result;
   });

@@ -36,6 +36,7 @@ async function invoke({
   const handler = createLineWebhookHandler({
     getSecret: () => configuredSecret,
     consumeLinkCode: async (...args) => calls.push(args),
+    respond: async () => {},
   });
   const res = response();
   await handler(request(body, signature ?? sign(body)), res);
@@ -113,6 +114,7 @@ test('webhook acknowledges only after binding completes and handles redelivery o
   const handler = createLineWebhookHandler({
     getSecret: () => secret,
     consumeLinkCode: async () => pending,
+    respond: async () => {},
   });
   const res = response();
   const body = Buffer.from(JSON.stringify({ events: [message()] }));
@@ -126,6 +128,7 @@ test('webhook acknowledges only after binding completes and handles redelivery o
   const retryHandler = createLineWebhookHandler({
     getSecret: () => secret,
     consumeLinkCode: async () => false,
+    respond: async () => {},
   });
   const retried = response();
   await retryHandler(request(body), retried);
@@ -143,4 +146,24 @@ test('webhook returns a retryable error, never a success, when persistence fails
   const body = Buffer.from(JSON.stringify({ events: [message()] }));
   await handler(request(body), res);
   assert.deepEqual(res.statuses, [503]);
+});
+
+test('webhook answers link codes and chat keywords after saving, and a failed answer still acknowledges', async () => {
+  const answered = [];
+  const handler = createLineWebhookHandler({
+    getSecret: () => secret,
+    consumeLinkCode: async () => true,
+    respond: async ({ kind, linked, event }) => {
+      answered.push([kind, linked, event.message.text]);
+      if (event.message.text === 'บิล') throw new Error('LINE unavailable');
+    },
+  });
+  const res = response();
+  const events = [message(), message({ message: { type: 'text', text: 'บิล' } })];
+  await handler(request(Buffer.from(JSON.stringify({ events }))), res);
+  assert.deepEqual(res.statuses, [200]);
+  assert.deepEqual(answered, [
+    ['link', true, ' abc123 '],
+    ['text', undefined, 'บิล'],
+  ]);
 });

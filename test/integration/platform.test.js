@@ -467,6 +467,7 @@ describe(
         approved: 1,
         already_approved: 0,
         not_found: 1,
+        approved_ids: [String(bill.id)],
       });
       const approved = await db.pool.query(
         "SELECT *, due_date >= (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Bangkok')::date + 3 AS due_floor FROM bills",
@@ -477,6 +478,7 @@ describe(
         approved: 0,
         already_approved: 1,
         not_found: 0,
+        approved_ids: [],
       });
       await assert.rejects(recordDemo(), { code: 'READING_LOCKED' });
       await db.pool.query('UPDATE rates SET unit_price = unit_price + 1');
@@ -677,7 +679,12 @@ describe(
         headers: { 'x-job-token': db.jobToken },
       });
       assert.equal(response.status, 200);
-      assert.deepEqual(response.json.data, { queued: 1, checked: 1 });
+      // Without a LINE token the reminders stay queued and nothing is sent.
+      assert.deepEqual(response.json.data, {
+        queued: 1,
+        checked: 1,
+        line: { sent: 0, failed: 0, skipped: 0, disabled: true },
+      });
     });
 
     it('upgrades an existing notification table twice without losing legacy rows or application data', async () => {

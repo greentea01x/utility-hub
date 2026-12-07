@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import pool from '../db/pool.js';
 import { approveBills, generateDrafts } from '../services/billing.js';
+import { notifyBillsApproved } from '../services/line-notify.js';
 import { AppError } from '../lib/errors.js';
 import { currentPeriod } from '../lib/presentation.js';
 import { requireRole } from '../middleware/auth.js';
@@ -42,7 +43,8 @@ router.post('/bills/:id/approve', requireRole('admin'), async (req, res, next) =
   try {
     const billId = z.coerce.number().int().positive().parse(req.params.id);
     const period = billingPeriod.parse(req.body.period);
-    await approveBills([billId], req.session.user.id);
+    const result = await approveBills([billId], req.session.user.id);
+    await notifyBillsApproved(result.approved_ids);
     return res.redirect(`/bills?period=${period}`);
   } catch (error) {
     if (error instanceof z.ZodError)
@@ -65,7 +67,9 @@ router.post('/api/bills/approve', requireRole('admin'), async (req, res, next) =
     const { bill_ids: billIds } = z
       .object({ bill_ids: z.array(z.coerce.number().int().positive()).min(1).max(200) })
       .parse(req.body);
-    return res.json({ data: await approveBills(billIds, req.session.user.id) });
+    const result = await approveBills(billIds, req.session.user.id);
+    const line = await notifyBillsApproved(result.approved_ids);
+    return res.json({ data: { ...result, line } });
   } catch (error) {
     if (error instanceof z.ZodError)
       return next(new AppError(422, 'VALIDATION_FAILED', 'เลือกบิลที่ต้องการอนุมัติ'));
