@@ -73,8 +73,9 @@ describe(
 
     async function addReminderBill(roomId, offset, { period = '2026-09', status = 'Unpaid' } = {}) {
       const { rows } = await db.pool.query(
-        `INSERT INTO bills (room_id, period, due_date, status, subtotal, total)
-      VALUES ($1, $2, (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Bangkok')::date + $3::int, $4, 100, 100)
+        `INSERT INTO bills (room_id, tenant_id, period, due_date, status, subtotal, total)
+      VALUES ($1, (SELECT id FROM tenants WHERE room_id = $1 AND status = 'Active'), $2,
+        (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Bangkok')::date + $3::int, $4, 100, 100)
       RETURNING id`,
         [roomId, period, offset, status],
       );

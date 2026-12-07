@@ -1,0 +1,26 @@
+name: daily-line-reminders
+
+# Runs the Condo one daily job: queues due-soon and overdue bill reminders and
+# sends them through LINE. 02:00 UTC = 09:00 Asia/Bangkok. The request also
+# wakes the free Render instance, so retries allow for a cold start.
+on:
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Wake the web service
+        run: curl -sS -o /dev/null --max-time 120 --retry 3 --retry-delay 20 https://condo-one-qkqu.onrender.com/healthz || true
+      - name: Run the daily reminder job
+        env:
+          JOB_TOKEN: ${{ secrets.JOB_TOKEN }}
+        run: |
+          curl -fsS --max-time 120 --retry 4 --retry-delay 30 --retry-all-errors \
+            -X POST -H "x-job-token: ${JOB_TOKEN}" \
+            https://condo-one-qkqu.onrender.com/internal/jobs/daily

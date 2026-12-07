@@ -1,14 +1,10 @@
 import pool from '../db/pool.js';
 import { log } from '../lib/log.js';
 import { loadResidentData } from './resident.js';
-import { billMessage, paymentMessage } from './line-bot.js';
+import { billMessage, paymentMessage, reminderLine } from './line-bot.js';
 import { lineMessagingEnabled, pushText } from './line-messaging.js';
 
 const MAX_ATTEMPTS = 3;
-const reminderLead = {
-  PRE_DUE: '⏰ แจ้งเตือน บิลของคุณใกล้ครบกำหนดชำระ',
-  OVERDUE: '❗ แจ้งเตือน มีบิลค้างชำระ กรุณาชำระที่สำนักงานนิติบุคคล',
-};
 
 // Builds the chat text for one notification from the bill owner's own data,
 // so a resident only ever receives their own bill.
@@ -24,7 +20,7 @@ async function compose({ type, bill_id: billId, line_user_id: lineUserId }) {
   }
   if (type === 'BILL') return billMessage(view, data.office);
   if (bill.status === 'paid') return null;
-  return `${reminderLead[type]}\n\n${billMessage(view, data.office)}`;
+  return `${reminderLine(type, bill.dueDate)}\n\n${billMessage(view, data.office)}`;
 }
 
 async function deliver(row) {

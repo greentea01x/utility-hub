@@ -8,7 +8,9 @@ export async function runDailyJob() {
       SELECT b.id AS bill_id, t.id AS tenant_id, today.day AS send_date,
         CASE WHEN b.due_date = today.day + 2 THEN 'PRE_DUE' ELSE 'OVERDUE' END AS type
       FROM bills b
-      JOIN tenants t ON t.room_id = b.room_id AND t.status = 'Active'
+      -- Only the bill's recorded owner, while still living in that room, is reminded.
+      JOIN tenants t ON t.id = b.tenant_id AND t.room_id = b.room_id
+        AND t.status = 'Active' AND t.move_out_date IS NULL
       CROSS JOIN today
       WHERE b.status = 'Unpaid'
         AND (b.due_date = today.day + 2 OR today.day - b.due_date IN (1, 8, 15))

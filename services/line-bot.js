@@ -109,3 +109,12 @@ export function answer(topic, data) {
   }
   return helpMessage;
 }
+
+const bangkokToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok' }).format(new Date());
+export function reminderLine(type, dueDate, today = bangkokToday()) {
+  if (type === 'PRE_DUE') return '⏰ แจ้งเตือน บิลของคุณใกล้ครบกำหนดชำระ';
+  const days = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${dueDate}T00:00:00Z`)) / 86400000);
+  return days > 0
+    ? `❗ แจ้งเตือน บิลนี้เลยกำหนดชำระมาแล้ว ${days} วัน กรุณาชำระที่สำนักงานนิติบุคคล`
+    : '❗ แจ้งเตือน มีบิลค้างชำระ กรุณาชำระที่สำนักงานนิติบุคคล';
+}

@@ -53,3 +53,9 @@ test('push retry keys are stable UUIDs', () => {
   assert.equal(key, retryKeyFor('notification-1'));
   assert.notEqual(key, retryKeyFor('notification-2'));
 });
+
+test('overdue reminders say how many days the bill is late', async () => {
+  const { reminderLine } = await import('../../services/line-bot.js');
+  assert.match(reminderLine('OVERDUE', '2026-12-05', '2026-12-13'), /เลยกำหนดชำระมาแล้ว 8 วัน/);
+  assert.match(reminderLine('PRE_DUE', '2026-12-15', '2026-12-13'), /ใกล้ครบกำหนดชำระ/);
+});
