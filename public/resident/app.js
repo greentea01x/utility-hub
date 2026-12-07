@@ -199,7 +199,7 @@
     const list = data.receipts;
     const item = receipt => { const bill = data.bills.find(entry => String(entry.id) === String(receipt.billId)); return `<a class="list-item" ${link('receipts', receipt.id)}><span class="doc">🧾</span><span class="grow"><b>${esc(bill ? label(bill) : 'ใบเสร็จรับเงิน')}</b><span class="sub">${esc(receipt.id)} · ${shortDate(receipt.date)}</span></span><span class="end"><b>${money(receipt.amount)} ฿</b></span><span class="chev">›</span></a>`; };
     return `${topbar('ใบเสร็จรับเงิน')}
-      ${hero('receipts', 'ใบเสร็จรับเงิน', `${list.length} ใบ · บันทึกหรือพิมพ์เป็นหลักฐานได้`)}
+      ${hero('receipts', 'ใบเสร็จรับเงิน', `${list.length} ใบ · เก็บไว้เป็นหลักฐานการชำระเงิน`)}
       <div class="wrap">${list.length ? `<p class="eyebrow">ใบล่าสุด</p>${item(list[0])}${list.length > 1 ? `<div class="year"><h3>ใบเสร็จทั้งหมด</h3></div>${list.slice(1).map(item).join('')}` : ''}` : empty('🧾', 'ยังไม่มีใบเสร็จ', 'ใบเสร็จจะแสดงหลังสำนักงานบันทึกการรับชำระ')}</div>`;
   }
 
@@ -224,7 +224,6 @@
           <p class="muted small">ผู้รับเงิน: เจ้าหน้าที่นิติบุคคล · ${esc(data.office.name || data.brand)}</p>
         </article>
         <div class="no-print mt14">
-          <button type="button" class="btn primary" data-action="print">🖨️ พิมพ์ใบเสร็จ / บันทึก PDF</button>
           <a class="btn ghost" ${link('history')}>กลับประวัติการรับชำระ</a>
         </div>
       </div>`;
@@ -332,7 +331,6 @@
     }
     const action = target.dataset.action;
     if (action === 'retry') start();
-    else if (action === 'print') window.print();
     else if (action === 'sos' || action === 'close') {
       app.querySelector('.sheet')?.classList.toggle('show', action === 'sos');
       app.querySelector('.sheet-bg')?.classList.toggle('show', action === 'sos');
