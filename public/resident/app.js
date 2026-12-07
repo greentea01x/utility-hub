@@ -54,8 +54,14 @@
     app.innerHTML = `<main class="access-screen"><img class="access-logo" src="/images/condo-one-logo.svg" alt="Condo one"><p class="eyebrow">RESIDENT SERVICES</p><h1>${esc(title)}</h1><p role="${options.loading ? 'status' : 'alert'}">${esc(description)}</p>${options.linkedInstructions ? '<ol><li>ติดต่อสำนักงานนิติบุคคลเพื่อรับรหัสผูกบัญชีแบบใช้ครั้งเดียว</li><li>ส่งรหัสนั้นในแชต LINE Official Account ของคอนโด</li><li>หลังส่งรหัสแล้ว กลับมากด “ตรวจสอบอีกครั้ง”</li></ol>' : ''}${options.office ? '<div class="access-note"><strong>สำนักงานนิติบุคคล Condo one</strong><span>เจ้าหน้าที่นิติบุคคล</span><a href="tel:0812345678">081-234-5678</a></div>' : ''}${options.retry ? `<button class="button primary" type="button" data-action="retry">${options.linkedInstructions ? 'ตรวจสอบอีกครั้ง' : 'ลองอีกครั้ง'}</button>` : ''}</main>`;
   }
 
+  const withTimeout = (promise, ms) => Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error('TIMEOUT')), ms))]);
+
   async function request(path, options = {}) {
-    const response = await fetch(path, { credentials: 'same-origin', cache: 'no-store', ...options });
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 60000);
+    let response;
+    try { response = await fetch(path, { credentials: 'same-origin', cache: 'no-store', signal: controller.signal, ...options }); }
+    finally { clearTimeout(timer); }
     let body = {};
     try { body = await response.json(); } catch { /* The status remains authoritative if the server is unavailable. */ }
     if (!response.ok) {
@@ -75,6 +81,7 @@
     if (starting) return;
     starting = true;
     accessScreen('กำลังเปิดบริการลูกบ้าน', 'กำลังตรวจสอบบัญชี LINE ของคุณ', { loading: true });
+    let step = 'config';
     try {
       const config = await request('/api/resident/config');
       if (!config.enabled || !config.liffId) {
@@ -82,7 +89,8 @@
         return;
       }
       if (!window.liff) throw new Error('LIFF_SDK_UNAVAILABLE');
-      await window.liff.init({ liffId: config.liffId });
+      step = 'liff-init';
+      await withTimeout(window.liff.init({ liffId: config.liffId }), 20000);
       // LIFF resolves liff.state and its redirect before the application reads navigation parameters.
       routeFromLocation();
       if (!window.liff.isLoggedIn()) {
@@ -94,12 +102,14 @@
         accessScreen('ยังยืนยันบัญชี LINE ไม่สำเร็จ', 'กรุณาให้สำนักงานตรวจสอบสิทธิ์ openid ของแอป LINE แล้วเปิดเมนูนี้อีกครั้ง', { retry: true, office: true });
         return;
       }
+      step = 'session';
       const session = await request('/api/resident/session', {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-csrf-token': config.csrfToken || '' },
         body: JSON.stringify({ idToken })
       });
       if (!session.linked) { unlinked(); return; }
+      step = 'data';
       const incoming = await request('/api/resident/data');
       data = {
         ...incoming,
@@ -118,7 +128,7 @@
       if (error.status === 403 && error.code === 'NOT_LINKED') unlinked();
       else if (error.status === 401) accessScreen('กรุณาเปิดเมนูจาก LINE อีกครั้ง', 'การยืนยันตัวตนหมดอายุหรือไม่สำเร็จ กรุณาปิดหน้านี้และเปิดใหม่จากเมนูบริการลูกบ้าน', { retry: true, office: true });
       else if (error.status === 503) accessScreen('บริการยังไม่พร้อมใช้งาน', 'ระบบกำลังรอการตั้งค่าหรือไม่สามารถเชื่อมข้อมูลได้ กรุณาลองอีกครั้งหรือติดต่อสำนักงาน', { retry: true, office: true });
-      else accessScreen('เปิดบริการลูกบ้านไม่สำเร็จ', 'กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต แล้วลองเปิดใหม่อีกครั้ง หากยังใช้งานไม่ได้ โปรดติดต่อสำนักงาน', { retry: true, office: true });
+      else accessScreen('เปิดบริการลูกบ้านไม่สำเร็จ', `กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต แล้วลองเปิดใหม่อีกครั้ง หากยังใช้งานไม่ได้ โปรดติดต่อสำนักงาน (รหัส: ${step}${error.message === 'TIMEOUT' ? '-timeout' : ''})`, { retry: true, office: true });
     } finally { starting = false; }
   }
 

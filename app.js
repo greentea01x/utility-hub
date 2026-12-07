@@ -52,7 +52,10 @@ app.use(
         defaultSrc: ["'self'"],
         styleSrc: ["'self'"],
         scriptSrc: [(req) => req.path.startsWith('/resident/') ? "'self' https://static.line-scdn.net" : "'self'"],
-        connectSrc: [(req) => req.path.startsWith('/resident/') ? "'self' https://api.line.me https://access.line.me https://liff.line.me" : "'self'"],
+        connectSrc: [(req) => req.path.startsWith('/resident/') ? "'self' https://api.line.me https://access.line.me https://liff.line.me https://liffsdk.line-scdn.net https://liff-subwindow.line.me https://uts-front.line-apps.com" : "'self'"],
+        // The LIFF SDK opens its sub-window bridge in a frame inside the LINE app.
+        frameSrc: [(req) => req.path.startsWith('/resident/') ? "'self' https://liff-subwindow.line.me" : "'self'"],
+        imgSrc: [(req) => req.path.startsWith('/resident/') ? "'self' data: https://profile.line-scdn.net https://static.line-scdn.net" : "'self' data:"],
         // Local HTTP previews must retain their origin through login redirects.
         upgradeInsecureRequests: ['development', 'test'].includes(app.get('env')) ? null : [],
       },
