@@ -84,6 +84,38 @@ window.addEventListener('pageshow', (event) => {
   if (event.persisted) closeNavigation();
 });
 
+const loginForm = document.querySelector('[data-login-form]');
+if (loginForm) {
+  const submitButton = loginForm.querySelector('button[type="submit"]');
+  loginForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (submitButton.disabled) return;
+    submitButton.disabled = true;
+    // An idle form can outlive its session, or another tab may have signed in.
+    try {
+      const response = await fetch('/login/session', {
+        mode: 'same-origin',
+        cache: 'no-store',
+        redirect: 'error',
+      });
+      if (response.ok) {
+        const { csrfToken, redirectTo } = await response.json();
+        if (redirectTo) {
+          window.location.replace(redirectTo);
+          return;
+        }
+        if (csrfToken) loginForm.elements.namedItem('_csrf').value = csrfToken;
+      }
+    } catch {
+      // The normal form POST still enforces CSRF if the refresh is unavailable.
+    }
+    loginForm.submit();
+  });
+  window.addEventListener('pageshow', () => {
+    submitButton.disabled = false;
+  });
+}
+
 const passwordToggle = document.querySelector('[data-toggle-password]');
 const passwordInput =
   passwordToggle && document.getElementById(passwordToggle.getAttribute('aria-controls'));

@@ -5,7 +5,7 @@
       <figure class="login-residence-photo">
         <img src="/images/login-residence-panorama.jpg" alt="ภาพประกอบอาคารที่พักอาศัยสูงท่ามกลางเมืองในยามเย็น" width="1280" height="640">
       </figure>
-      <p class="login-photo-message">จดครบ ตรวจง่าย ดูยอดได้ในที่เดียว</p>
+      <p class="login-photo-message" lang="en">Meter readings and bills in one place</p>
     </section>
     <section class="auth" aria-labelledby="login-heading">
       <div class="login-brand-heading">
@@ -15,7 +15,7 @@
       <h1 id="login-heading">เข้าสู่ระบบ</h1>
       <p class="auth-description">กรอกชื่อผู้ใช้และรหัสผ่านเพื่อเริ่มดูแลงานวันนี้</p>
       <% if (typeof error !== 'undefined') { %><p class="error-notice" role="alert"><%= error %></p><% } %>
-      <form method="post" action="/login">
+      <form method="post" action="/login" data-login-form>
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <label for="login-username">ชื่อผู้ใช้<input id="login-username" name="username" value="<%= username ?? '' %>" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="กรอกชื่อผู้ใช้" required></label>
         <label id="login-password-label" for="login-password">รหัสผ่าน</label>

@@ -3,15 +3,30 @@ import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import pool from '../db/pool.js';
 import { AppError } from '../lib/errors.js';
+import { operatorHome } from '../lib/permissions.js';
 
 const credentials = z.object({ username: z.string().min(1), password: z.string().min(1) });
 const router = Router();
 
-router.get('/login', (req, res, next) => {
-  if (req.session.user) return res.redirect('/');
+router.use('/login', (_req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  next();
+});
+
+router.get(['/login', '/login/session'], (req, res, next) => {
+  const refresh = req.path === '/login/session';
+  if (req.session.user) {
+    const home = operatorHome(req.session.user.role);
+    return refresh ? res.json({ redirectTo: home }) : res.redirect(home);
+  }
   return req.session.save((error) => {
     if (error) return next(new AppError(503, 'DB_UNAVAILABLE', 'ฐานข้อมูลไม่พร้อมใช้งาน'));
-    return res.render('pages/login', { title: 'เข้าสู่ระบบ', username: '' });
+    if (refresh) return res.json({ csrfToken: res.locals.csrfToken });
+    return res.render('pages/login', {
+      title: 'เข้าสู่ระบบ',
+      username: '',
+      ...(req.query.expired ? { error: 'หน้าเข้าสู่ระบบหมดอายุ กรุณากรอกรหัสผ่านอีกครั้ง' } : {}),
+    });
   });
 });
 
@@ -40,9 +55,7 @@ router.post('/login', async (req, res, next) => {
       if (error) return next(error);
       req.session.user = identity;
       return req.session.save((saveError) =>
-        saveError
-          ? next(saveError)
-          : res.redirect(identity.role === 'staff' ? '/readings' : '/dashboard'),
+        saveError ? next(saveError) : res.redirect(operatorHome(identity.role)),
       );
     });
   } catch (error) {
