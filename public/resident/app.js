@@ -250,7 +250,7 @@
         </section>
         <section class="card common-fee" aria-labelledby="fee-title">
           <h3 id="fee-title">ค่าส่วนกลางคิดอย่างไร</h3>
-          <p>ทุกห้องร่วมกันจ่ายค่าดูแลอาคารตามพื้นที่ห้อง ${Number.isFinite(Number(rates.common)) && Number(rates.common) > 0 ? `ในอัตรา <strong>${money(rates.common)} บาทต่อ ตร.ม. ต่อปี</strong>` : 'ตามอัตราที่นิติบุคคลกำหนด'} อัตรานี้รวมหลายบริการไว้ด้วยกัน</p>
+          <p>ค่าดูแลพื้นที่ส่วนกลางแบ่งตามขนาดห้อง ${Number.isFinite(Number(rates.common)) && Number(rates.common) > 0 ? `ในอัตรา <strong>${money(rates.common)} บาทต่อ ตร.ม. ต่อปี</strong>` : 'ตามอัตราของนิติบุคคล'} โดยรวมค่าบริการต่อไปนี้ไว้ด้วยกัน</p>
           <dl>
             <dt>ความสะอาดและการเก็บขยะ</dt>
             <dd>ค่าจ้างแม่บ้านทำความสะอาดโถงและทางเดิน รวมถึงค่าจัดเก็บและขนขยะ</dd>
