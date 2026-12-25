@@ -248,6 +248,21 @@
           </div>
           ${data.commonIncludedServices.length ? `<p class="muted small my10">ค่าส่วนกลางรวมบริการ</p><div class="tags">${data.commonIncludedServices.map(item => `<span>${esc(item)}</span>`).join('')}</div>` : ''}
         </section>
+        <section class="card common-fee" aria-labelledby="fee-title">
+          <h3 id="fee-title">ค่าส่วนกลางคิดอย่างไร</h3>
+          <p>ทุกห้องร่วมกันจ่ายค่าดูแลอาคารตามพื้นที่ห้อง ${Number.isFinite(Number(rates.common)) && Number(rates.common) > 0 ? `ในอัตรา <strong>${money(rates.common)} บาทต่อ ตร.ม. ต่อปี</strong>` : 'ตามอัตราที่นิติบุคคลกำหนด'} อัตรานี้รวมหลายบริการไว้ด้วยกัน</p>
+          <dl>
+            <dt>ความสะอาดและการเก็บขยะ</dt>
+            <dd>ค่าจ้างแม่บ้านทำความสะอาดโถงและทางเดิน รวมถึงค่าจัดเก็บและขนขยะ</dd>
+            <dt>การรักษาความปลอดภัย</dt>
+            <dd>ค่าจ้าง รปภ. ตรวจตราอาคารและดูแลทางเข้าออก</dd>
+            <dt>สระว่ายน้ำและฟิตเนส</dt>
+            <dd>ค่าตรวจคุณภาพน้ำ ดูแลระบบกรองน้ำ และบำรุงรักษาเครื่องออกกำลังกาย</dd>
+            <dt>ตัวอย่างค่าใช้จ่ายอื่น ๆ</dt>
+            <dd>ค่าไฟทางเดิน ค่าน้ำที่ใช้ทำความสะอาดพื้นที่ส่วนกลาง และค่าตรวจเช็กลิฟต์</dd>
+          </dl>
+          <p class="muted small">ค่าน้ำและค่าไฟในห้องคิดแยกตามมิเตอร์ของแต่ละห้อง</p>
+        </section>
         <a class="btn soft" ${link('contact')}>ข้อมูลไม่ถูกต้อง? แจ้งสำนักงาน</a>
       </div>`;
   }

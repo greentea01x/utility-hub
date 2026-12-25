@@ -125,6 +125,11 @@ select.input{width:100%;padding:12px;border-radius:14px;border:1px solid var(--l
 .facts b{display:block;font-size:17px;color:var(--ink)}
 .facts span{font-size:11px;color:var(--muted)}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
+.common-fee{font-size:14px;line-height:1.6}
+.common-fee p,.common-fee dd{margin:0}
+.common-fee strong,.common-fee dt{color:var(--g900);font-weight:700}
+.common-fee dl{margin:12px 0;padding:12px 0;border-block:1px solid var(--line)}
+.common-fee dd+dt{margin-top:12px}
 .tags span{background:var(--sage);border:1px solid var(--sage-b);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600}
 .line-av{width:44px;height:44px;border-radius:50%;background:#06c755;color:#fff;display:grid;place-items:center;font-weight:800;font-size:12px;flex:none}
 
